@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-04
+
+A backward compatible release: no class was renamed or removed, so pages pinned to 0.2.0 can move to 0.2.1 without changes.
+
 ### Added
 
 - `data-m-copy-as="html"` copies the markup inside the target, dedented, so a "Copy component" button can sit next to any example. Point it at a `<template>` to copy the markup as written, before any script enhanced it.
@@ -14,14 +18,32 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
+- The documentation site has a new look: a watercolor studio, with hand painted SVG art, a paint tin that swaps the page's `--seed` color, and its own light and dark palettes. The home page is now also in Portuguese, Spanish and Japanese, with `hreflang` alternates in the sitemap.
+- The site no longer calls the GitHub API from the browser, and its selects, color inputs and color pickers are now accessible custom controls built with Voodoo.js.
+- The theme switch on the site keeps its choice when the browser applies its own forced dark mode, and the build now writes that fix into every page instead of it living only in the generated HTML.
+- New social preview image (`assets/og.png`), rendered from the site art with `docs/_build/render-og.mjs`.
+- READMEs in Spanish and Japanese, the Portuguese README synced with the English one, and a section on class names that can clash with page code.
+- CI runs on Node 18, 20, 22 and 24 and uses `actions/checkout@v7` and `actions/setup-node@v7`.
+- The media tests stub `canvas.getContext`, so jsdom no longer prints "Not implemented" warnings during the test run.
 - Motion: tab panels fade in when they open, a radial progress sweeps to its new `--value` instead of jumping, the copy button icon pops when the copy lands, and toasts at the top slide in and out from above. All of it is off with `prefers-reduced-motion`.
 
 ### Fixed
 
+- `.sheet` only styles `<dialog>` elements and `[popover]` elements now. Before, any element with a `sheet` class of its own, such as `<div class="sheet">`, was hidden by `display: none`. The selector is wrapped in `:where()`, so its specificity is the same as before and existing overrides keep working.
 - A `.copy-btn` with `data-m-copy` now shows its confirmed state (`data-copied` had no style outside the authenticator setup).
 - Clicking a copy button twice no longer cuts the second confirmation short.
 - A toast that changes tone with `update()` drops the alert role when it stops being a danger toast, and keeps the text of earlier updates.
 - A tiny pointer movement while clicking a toast no longer counts as a swipe that dismisses it, and a cancelled swipe stops tracking the pointer.
+
+### Planned: prefixed aliases for generic class names
+
+Short component names such as `.hero`, `.btn`, `.chip`, `.ring`, `.radio` and `.sheet` can clash with classes a page already has. Renaming them would break every page pinned to 0.2.x, so the plan is additive:
+
+1. A later minor release adds `m-` aliases next to the current names, for example `.m-hero`, `.m-btn`, `.m-chip`, `.m-ring`, `.m-radio` and `.m-sheet`. Both names style the same thing.
+2. The package also ships a prefixed only build (for example `dist/monsoon.prefixed.min.css`) for pages that want no bare component names at all.
+3. The bare names stay until 1.0. Any removal will be announced in this changelog at least one minor release ahead.
+
+Until then, rename the page's own class (a prefix such as `app-` is enough) or purge the stylesheet down to the classes you use.
 
 ## [0.2.0] - 2026-10-13
 
