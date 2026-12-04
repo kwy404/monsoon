@@ -95,7 +95,7 @@ kbd { font: 500 11px/1 var(--font-mono); border: 1px solid var(--border); border
 .gh-star { color: #f5a524; display: inline-flex; }
 @media (min-width: 640px) { .gh-stars { display: inline-flex; } }
 .theme-btn .ti { display: none; }
-:root:not([data-theme]) .theme-btn .ti-system, :root[data-theme=light] .theme-btn .ti-light, :root[data-theme=dark] .theme-btn .ti-dark { display: inline-grid; }
+.theme-btn[data-resolved=light] .ti-light, .theme-btn[data-resolved=dark] .ti-dark, .theme-btn:not([data-resolved]) .ti-light { display: inline-grid; }
 
 /* ---------- Side navigation and docs layout ---------- */
 

@@ -25,10 +25,9 @@ const store = {
   },
 };
 
-// ---- Theme: system, light, dark ----
+// ---- Theme: system by default; the button flips between light and dark ----
 
 const THEME_KEY = 'voodoo:theme';
-const NEXT = { system: 'light', light: 'dark', dark: 'system' };
 const LABEL = { system: 'system', light: 'light', dark: 'dark' };
 const media = matchMedia('(prefers-color-scheme: dark)');
 
@@ -53,8 +52,10 @@ function applyTheme(mode) {
   T.mode = mode;
   T.dark = mode === 'dark' || (mode === 'system' && media.matches);
   for (const b of $$('[data-theme-toggle]')) {
-    b.setAttribute('aria-label', `Theme: ${LABEL[mode]}. Switch to ${LABEL[NEXT[mode]]}`);
-    b.title = `Theme: ${LABEL[mode]}`;
+    b.dataset.resolved = T.dark ? 'dark' : 'light';
+    b.setAttribute('aria-pressed', String(T.dark));
+    b.setAttribute('aria-label', `Switch to the ${T.dark ? 'light' : 'dark'} theme`);
+    b.title = mode === 'system' ? `Theme: system (${T.dark ? 'dark' : 'light'})` : `Theme: ${LABEL[mode]}`;
   }
 }
 function setTheme(mode) {
@@ -79,7 +80,7 @@ function switchTheme(btn, mode) {
 }
 document.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-theme-toggle]');
-  if (btn) switchTheme(btn, NEXT[T.mode]);
+  if (btn) switchTheme(btn, T.dark ? 'light' : 'dark');
 });
 addEventListener('storage', (e) => {
   if (e.key === THEME_KEY) applyTheme(readTheme());
