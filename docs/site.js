@@ -44,10 +44,11 @@ function applyTheme(mode) {
   const root = document.documentElement;
   if (mode === 'light' || mode === 'dark') {
     root.setAttribute('data-theme', mode);
-    root.style.colorScheme = mode;
+    // only: forced dark modes (Opera GX and others) must not repaint the chosen theme.
+    root.style.colorScheme = `only ${mode}`;
   } else {
     root.removeAttribute('data-theme');
-    root.style.colorScheme = '';
+    root.style.colorScheme = `only ${media.matches ? 'dark' : 'light'}`;
   }
   T.mode = mode;
   T.dark = mode === 'dark' || (mode === 'system' && media.matches);
@@ -102,23 +103,7 @@ document.addEventListener('click', (e) => {
   if (S.nav && e.target.closest('.site-nav a')) S.nav = false;
 });
 
-// GitHub stars, cached for an hour. Only refreshed when the build could read them,
-// so a repository that is briefly unavailable does not fill the console with errors.
-(async () => {
-  try {
-    if (!document.querySelector('.gh-btn[data-stars]')) return;
-    const cached = JSON.parse(sessionStorage.getItem('monsoon-stars') || 'null');
-    if (cached && Date.now() - cached.t < 3600e3) {
-      S.stars = cached.n;
-      return;
-    }
-    const res = await fetch('https://api.github.com/repos/kwy404/monsoon');
-    if (!res.ok) return;
-    const n = (await res.json()).stargazers_count;
-    S.stars = n;
-    sessionStorage.setItem('monsoon-stars', JSON.stringify({ n, t: Date.now() }));
-  } catch {}
-})();
+// The GitHub star count is written by the build; the page makes no API request.
 const fmtNum = (n) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n));
 
 // ---- Copy helpers ----
@@ -1473,7 +1458,298 @@ if (SEASON?.id) {
 
 // ---- Start ----
 
+// ---- Watercolor studio: paint tin, rain and blooms, wash headings ----
+// See docs/_build/DESIGN.md. Plain DOM code: these parts only paint and set
+// one custom property, so they do not need Voodoo state.
+
+document.documentElement.classList.add('wc-js');
+const PIGMENT_KEY = 'monsoon:pigment';
+
+/** The paint tin is a radio group: arrows move and pick, the pick sets --seed on the root. */
+function setupTin(tin) {
+  const pans = $$('[role=radio]', tin);
+  const out = $('[data-seed-out]', tin);
+  const stored = store.get(PIGMENT_KEY);
+  const show = (hex) => {
+    for (const p of pans) {
+      const on = p.dataset.pigment === hex;
+      p.setAttribute('aria-checked', String(on));
+      p.tabIndex = on ? 0 : -1;
+    }
+    if (out) out.textContent = hex;
+  };
+  const choose = (pan) => {
+    const hex = pan.dataset.pigment;
+    const apply = () => {
+      if (hex === pans[0].dataset.pigment) {
+        document.documentElement.style.removeProperty('--seed');
+        store.set(PIGMENT_KEY, null);
+      } else {
+        document.documentElement.style.setProperty('--seed', hex);
+        store.set(PIGMENT_KEY, hex);
+      }
+      show(hex);
+    };
+    // The new pigment floods out of the pan where view transitions exist.
+    if (!document.startViewTransition || calm.matches) return apply();
+    const r = pan.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    const root = document.documentElement;
+    root.style.setProperty('--vt-x', `${x}px`);
+    root.style.setProperty('--vt-y', `${y}px`);
+    root.style.setProperty('--vt-r', `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`);
+    root.classList.add('vt-theme');
+    document.startViewTransition(apply).finished.finally(() => root.classList.remove('vt-theme'));
+  };
+  show(pans.some((p) => p.dataset.pigment === stored) ? stored : pans[0].dataset.pigment);
+  tin.addEventListener('click', (e) => {
+    const pan = e.target.closest('[role=radio]');
+    if (pan) choose(pan);
+  });
+  tin.addEventListener('keydown', (e) => {
+    const i = pans.indexOf(document.activeElement);
+    if (i < 0) return;
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    let next = null;
+    if (step) next = pans[(i + step + pans.length) % pans.length];
+    else if (e.key === 'Home') next = pans[0];
+    else if (e.key === 'End') next = pans[pans.length - 1];
+    else if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      return choose(pans[i]);
+    }
+    if (!next) return;
+    e.preventDefault();
+    next.focus();
+    choose(next);
+  });
+}
+for (const tin of $$('[data-paint-tin]')) setupTin(tin);
+
+/** Rain falls across the hero sheet; each drop that lands leaves a bloom, and so does a tap. */
+function setupRain(paper) {
+  const layer = $('.wc-rain', paper);
+  if (!layer) return;
+  const bloom = (x, y, size) => {
+    const b = document.createElement('span');
+    b.className = 'wc-bloom';
+    b.style.cssText = `left:${x}px;top:${y}px;--s:${size}px;--r:${Math.round(Math.random() * 360)}deg`;
+    b.addEventListener('animationend', () => b.remove());
+    layer.append(b);
+    while (layer.querySelectorAll('.wc-bloom').length > 14) layer.querySelector('.wc-bloom').remove();
+  };
+  const drop = () => {
+    const w = paper.clientWidth;
+    const h = paper.clientHeight;
+    const d = document.createElement('span');
+    const x = 20 + Math.random() * (w - 40);
+    const land = h * (0.35 + Math.random() * 0.55);
+    d.className = 'wc-drop';
+    d.style.cssText = `left:${x}px;--land:${land}px;--t:${(0.55 + Math.random() * 0.35).toFixed(2)}s`;
+    d.addEventListener('animationend', () => {
+      d.remove();
+      bloom(x, land, 26 + Math.random() * 46);
+    });
+    layer.append(d);
+  };
+  const tap = (x, y) => bloom(x, y, 70 + Math.random() * 40);
+  paper.addEventListener('pointerdown', (e) => {
+    const r = paper.getBoundingClientRect();
+    tap(e.clientX - r.left, e.clientY - r.top);
+  });
+  paper.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    tap(paper.clientWidth * (0.25 + Math.random() * 0.5), paper.clientHeight * (0.3 + Math.random() * 0.5));
+  });
+  if (calm.matches) return;
+  let timer = 0;
+  let visible = false;
+  const run = () => {
+    clearInterval(timer);
+    if (visible && !document.hidden) timer = setInterval(drop, 650);
+  };
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    run();
+  }).observe(paper);
+  document.addEventListener('visibilitychange', run);
+}
+for (const p of $$('[data-rain]')) setupRain(p);
+
+// Wash headings paint their stroke once they scroll into view.
+{
+  const washes = $$('.wc-wash');
+  if (calm.matches || !('IntersectionObserver' in window)) for (const w of washes) w.classList.add('is-in');
+  else {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) {
+        e.target.classList.add('is-in');
+        io.unobserve(e.target);
+      }
+    }, { rootMargin: '0px 0px -12% 0px' });
+    for (const w of washes) io.observe(w);
+  }
+}
+
+// ---- Language menu: a menu button with link items ----
+for (const box of $$('[data-lang-menu]')) {
+  const btn = $('button', box);
+  const list = $('ul', box);
+  const items = () => $$('a[role=menuitem]', list);
+  const open = (focus) => {
+    list.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    if (focus) (items().find((a) => a.getAttribute('aria-current')) || items()[0]).focus();
+  };
+  const close = (refocus) => {
+    list.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+    if (refocus) btn.focus();
+  };
+  btn.addEventListener('click', () => (list.hidden ? open(true) : close()));
+  btn.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      open(true);
+    }
+  });
+  list.addEventListener('keydown', (e) => {
+    const all = items();
+    const i = all.indexOf(document.activeElement);
+    const go = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: all.length - 1 }[e.key];
+    if (go !== undefined) {
+      e.preventDefault();
+      all[(go + all.length) % all.length].focus();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      close(true);
+    } else if (e.key === 'Tab') close();
+  });
+  list.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-lang]');
+    if (a) store.set('monsoon:lang', a.dataset.lang);
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!list.hidden && !box.contains(e.target)) close();
+  });
+}
+
+// ---- Listbox: replaces native selects (WAI-ARIA select only combobox pattern, button variant) ----
+function setupListbox(box) {
+  const btn = $('button', box);
+  const list = $('[role=listbox]', box);
+  const opts = $$('[role=option]', list).filter((o) => o.getAttribute('aria-disabled') !== 'true');
+  let active = 0;
+  const mark = (i) => {
+    active = Math.max(0, Math.min(opts.length - 1, i));
+    for (const [k, o] of opts.entries()) o.classList.toggle('is-active', k === active);
+    list.setAttribute('aria-activedescendant', opts[active].id);
+    opts[active].scrollIntoView({ block: 'nearest' });
+  };
+  const open = () => {
+    const cur = box.dataset.value ?? '';
+    for (const o of $$('[role=option]', list)) o.setAttribute('aria-selected', String(o.dataset.value === cur));
+    list.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    mark(Math.max(0, opts.findIndex((o) => o.dataset.value === cur)));
+    list.focus();
+  };
+  const close = (refocus = true) => {
+    list.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+    if (refocus) btn.focus();
+  };
+  const choose = (o) => {
+    box.dispatchEvent(new CustomEvent('pick', { detail: o.dataset.value }));
+    close();
+  };
+  btn.addEventListener('click', () => (list.hidden ? open() : close()));
+  btn.addEventListener('keydown', (e) => {
+    if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) {
+      e.preventDefault();
+      open();
+    }
+  });
+  let typed = '';
+  let typedAt = 0;
+  list.addEventListener('keydown', (e) => {
+    const move = { ArrowDown: active + 1, ArrowUp: active - 1, Home: 0, End: opts.length - 1, PageDown: active + 8, PageUp: active - 8 }[e.key];
+    if (move !== undefined) {
+      e.preventDefault();
+      mark(move);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      choose(opts[active]);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      close();
+    } else if (e.key === 'Tab') close(false);
+    else if (e.key.length === 1) {
+      typed = Date.now() - typedAt > 600 ? e.key.toLowerCase() : typed + e.key.toLowerCase();
+      typedAt = Date.now();
+      const hit = opts.findIndex((o) => o.textContent.trim().toLowerCase().startsWith(typed));
+      if (hit >= 0) mark(hit);
+    }
+  });
+  list.addEventListener('click', (e) => {
+    const o = e.target.closest('[role=option]');
+    if (o && opts.includes(o)) choose(o);
+  });
+  list.addEventListener('pointermove', (e) => {
+    const o = e.target.closest('[role=option]');
+    if (o && opts.includes(o)) mark(opts.indexOf(o));
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!list.hidden && !box.contains(e.target)) close(false);
+  });
+}
+for (const box of $$('[data-listbox]')) setupListbox(box);
+/** The visible label of a listbox value, read from its options. */
+function lbLabel(id, value) {
+  const o = $$(`#${id}-list [role=option]`).find((x) => x.dataset.value === String(value ?? ''));
+  return o ? o.textContent.trim() : ($(`#${id}-list [role=option]`)?.textContent.trim() ?? '');
+}
+
+// ---- Hue slider: role slider, emits "pick" with an oklch() seed ----
+function setupHue(el) {
+  const thumb = $('.wc-hue-thumb', el);
+  let hue = 250;
+  const set = (h, emit = true) => {
+    hue = ((Math.round(h) % 360) + 360) % 360;
+    el.setAttribute('aria-valuenow', String(hue));
+    el.setAttribute('aria-valuetext', `Hue ${hue}`);
+    el.style.setProperty('--h', hue);
+    if (thumb) thumb.style.left = `${(hue / 359) * 100}%`;
+    if (emit) el.dispatchEvent(new CustomEvent('pick', { detail: `oklch(0.6 0.16 ${hue})` }));
+  };
+  const fromX = (x) => {
+    const r = el.getBoundingClientRect();
+    set(((x - r.left) / r.width) * 359);
+  };
+  el.addEventListener('pointerdown', (e) => {
+    el.setPointerCapture(e.pointerId);
+    fromX(e.clientX);
+    el.focus();
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (el.hasPointerCapture(e.pointerId)) fromX(e.clientX);
+  });
+  el.addEventListener('keydown', (e) => {
+    const d = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5, PageUp: 30, PageDown: -30 }[e.key];
+    if (d !== undefined) set(hue + d);
+    else if (e.key === 'Home') set(0);
+    else if (e.key === 'End') set(359);
+    else return;
+    e.preventDefault();
+  });
+  set(hue, false);
+}
+for (const el of $$('[data-hue]')) setupHue(el);
+
 Object.assign(V.config.globals, {
+  lbLabel,
   T,
   S,
   PV,
