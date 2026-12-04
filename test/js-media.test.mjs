@@ -31,6 +31,9 @@ beforeAll(() => {
   };
   URL.createObjectURL ||= () => 'blob:test';
   URL.revokeObjectURL ||= () => {};
+  // jsdom has no 2D canvas and prints a "Not implemented" stack for every call.
+  // The components already handle a missing context, so answer null quietly.
+  HTMLCanvasElement.prototype.getContext = () => null;
 });
 
 describe('file rules', () => {
