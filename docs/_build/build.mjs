@@ -260,6 +260,8 @@ const pages = [];
 const add = (file, render, priority = '0.6') => pages.push([file, render, priority]);
 
 add('index.html', () => home({ purge, showcase: gallery, guides, why }), '1.0');
+// The landing page in Portuguese, Spanish and Japanese.
+for (const l of ['pt', 'es', 'ja']) add(`${l}/index.html`, () => home({ purge, showcase: gallery, guides, why, lang: l }), '0.9');
 add('why.html', () => whyPage(why), '0.9');
 add('components.html', () => componentsIndex(groups), '0.9');
 add('classes.html', classesPage, '0.8');
@@ -376,10 +378,16 @@ const catNames = [...new Set(INDEX.classes.map((c) => c.category))];
 const classRows = INDEX.classes.map((c) => [c.class, catNames.indexOf(c.category), (/\{\n\s*([^\n]*)/.exec(c.css)?.[1] || '').replace(/;$/, '')]);
 writeFileSync(join(DOCS, 'search-index.json'), JSON.stringify({ v: LASTMOD, entries, cats: catNames, classes: classRows }));
 
-const urls = pages
-  .map(([file, , priority]) => `  <url>\n    <loc>${file === 'index.html' ? SITE : SITE + file}</loc>\n    <lastmod>${LASTMOD}</lastmod>\n    <priority>${priority}</priority>\n  </url>`)
+const homes = { en: 'index.html', pt: 'pt/index.html', es: 'es/index.html', ja: 'ja/index.html' };
+const loc = (file) => SITE + file.replace(/(^|\/)index\.html$/, '$1');
+const alternates = Object.entries(homes)
+  .map(([l, f]) => `    <xhtml:link rel="alternate" hreflang="${l === 'pt' ? 'pt-BR' : l}" href="${loc(f)}"/>`)
+  .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}"/>`)
   .join('\n');
-writeFileSync(join(DOCS, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+const urls = pages
+  .map(([file, , priority]) => `  <url>\n    <loc>${loc(file)}</loc>\n    <lastmod>${LASTMOD}</lastmod>\n    <priority>${priority}</priority>${Object.values(homes).includes(file) ? `\n${alternates}` : ''}\n  </url>`)
+  .join('\n');
+writeFileSync(join(DOCS, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`);
 writeFileSync(join(DOCS, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 highlighter.dispose();
 
@@ -390,7 +398,7 @@ const known = new Set(INDEX.classes.map((c) => c.class));
 for (const c of INDEX.classes) for (const v of c.variants) known.add(`${v}:${c.class}`);
 for (const k of STATE.compCss.keys()) known.add(k);
 // Hook classes that only exist for scripts or as styling scopes.
-for (const k of ['layout-docs', 'layout-landing', 'live', 'resp', 'hiw', 'ease-demo', 'dt', 'comp-group', 'is-prev', 'is-next', 'ref-q', 'demo-inner', 'callout-note', 'peer', 'group', 'try-text', 'role-modifier', 'role-part', 'dark', 'light', 'hiw-win', 'sq-linear', 'is-app', 'ex-btn-label', 'ex-target', 'bl', 'bl-group']) known.add(k);
+for (const k of ['layout-docs', 'layout-landing', 'live', 'resp', 'hiw', 'ease-demo', 'dt', 'comp-group', 'is-prev', 'is-next', 'ref-q', 'demo-inner', 'callout-note', 'peer', 'group', 'try-text', 'role-modifier', 'role-part', 'dark', 'light', 'hiw-win', 'sq-linear', 'is-app', 'ex-btn-label', 'ex-target', 'bl', 'bl-group', 'ti-system', 'wc-defs', 'wc-bleed', 'wc-eyes', 'wc-puddle', 'wc-drops', 'wc-splat']) known.add(k);
 for (const m of readFileSync(join(DOCS, 'site.css'), 'utf8').matchAll(/\.((?:\\.|[\w-])+)/g)) known.add(m[1].replace(/\\/g, ''));
 const { parseClass } = await import('../../src/arbitrary/index.mjs');
 const unknown = new Map();

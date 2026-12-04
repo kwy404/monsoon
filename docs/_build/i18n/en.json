@@ -1,0 +1,183 @@
+{
+  "lang": "en",
+  "name": "English",
+  "short": "EN",
+  "ogLocale": "en_US",
+  "shell": {
+    "skip": "Skip to content",
+    "nav": {
+      "docs": "Docs",
+      "components": "Components",
+      "utilities": "Utilities",
+      "showcase": "Showcase",
+      "playground": "Playground",
+      "why": "Why Monsoon"
+    },
+    "search": "Search docs",
+    "searchAria": "Search the documentation",
+    "openNav": "Open navigation",
+    "madeBy": "Made by",
+    "home": "Monsoon home",
+    "language": "Language",
+    "docsInEnglish": "The documentation pages are in English.",
+    "footBlurb": "Utility-first CSS with no build step. One stylesheet from a CDN, a whole theme from one seed color, dark mode and native components included.",
+    "builtWith": "Built with <a href=\"https://github.com/kwy404/monsoon\">Monsoon</a>, <a href=\"https://github.com/kwy404/Voodoo.js\">Voodoo.js</a> and <a href=\"https://github.com/kwy404/glyphfox\">glyphfox</a>.",
+    "footDocs": "Docs",
+    "footBuild": "Build",
+    "footGuides": "Guides",
+    "footMore": "More from kwy404",
+    "license": "MIT License. Made by Alexandre Kohler"
+  },
+  "home": {
+    "title": "Monsoon: utility-first CSS without a build step, from a CDN",
+    "description": "Utility-first CSS in one stylesheet. Link it from a CDN, theme it with one color, and get dark mode and components with no build step.",
+    "imageAlt": "Monsoon utility-first CSS framework with Mo the red panda painted in watercolor under an umbrella",
+    "badge": "New in v{version}",
+    "badgeText": "Watercolor docs, safer theme switching, a class name caveat",
+    "h1a": "Style anything.",
+    "h1b": "Build nothing.",
+    "lead": "Monsoon is utility-first CSS in one file from a CDN. Every class is already written, a whole theme grows from one <code>--seed</code> color, dark mode is automatic and {components} components run on native HTML with no JavaScript.",
+    "start": "Get started",
+    "search": "Quick search",
+    "painting": "Mo the red panda, painted in watercolor, holding a paper umbrella in the rain",
+    "sheetHint": "Tap the paper to drop some pigment.",
+    "tinLabel": "Pick a pigment for this site",
+    "tinHint": "Every color on this page comes from one variable:",
+    "tinDefault": "Viridian",
+    "pigments": {
+      "viridian": "Viridian",
+      "cerulean": "Cerulean",
+      "rose": "Quinacridone rose",
+      "gamboge": "Gamboge",
+      "indigo": "Indigo",
+      "sienna": "Burnt sienna"
+    },
+    "stats": [
+      [
+        "Utility classes",
+        "{base}",
+        "plus {variants} variants"
+      ],
+      [
+        "Components",
+        "{components}",
+        "native HTML, zero JavaScript"
+      ],
+      [
+        "Whole file, brotli",
+        "{brotli}",
+        "{gzip} gzip, cached once"
+      ],
+      [
+        "Build steps",
+        "0",
+        "link it and write HTML"
+      ]
+    ],
+    "sections": {
+      "editor": [
+        "Live editor",
+        "Type a class, [[see it render]]",
+        "The editor is plain HTML with Monsoon classes. The preview loads the same stylesheet you would link in production and updates on every keystroke."
+      ],
+      "responsive": [
+        "Responsive design",
+        "Drag the edge, [[watch the prefixes]] switch",
+        "Mobile first breakpoints for the viewport, container queries for components. Drag the handle or pick a preset: the prefixes that apply at the current width light up in the code."
+      ],
+      "how": [
+        "How it works",
+        "Every class is [[already in the file]]",
+        "Nothing scans your markup at build time. Type a class and see the rule it maps to in the stylesheet you linked; switch to the terminal for the optional purge step."
+      ],
+      "features": [
+        "Everything in one file",
+        "Modern CSS, [[already written]] for you",
+        "Each swatch is a live demo built with the classes it describes."
+      ],
+      "seed": [
+        "Theming with one color",
+        "Pick a seed, [[get a whole theme]]",
+        "Buttons, cards, charts and tables re-theme live in light and dark mode. Contrast ratios are measured from what your browser actually paints."
+      ],
+      "dark": [
+        "Dark mode",
+        "Flip [[one element tree]]",
+        "Monsoon follows the operating system by default. Add <code>class=\"dark\"</code> or <code>class=\"light\"</code> to the root or to any section and every semantic color inside follows: backgrounds, text, borders and the focus ring."
+      ],
+      "why": [
+        "Why Monsoon",
+        "{n} things Monsoon [[does differently]]",
+        "No build in production, arbitrary values without one, a theme from one color, tested contrast and native components. Every reason has a live demo."
+      ],
+      "components": [
+        "{n} components",
+        "Real components, [[zero JavaScript]]",
+        "Forms, actions, navigation, overlays and data display. Every one is a class on native HTML, follows the seed and both schemes, and gives way to utilities."
+      ],
+      "showcase": [
+        "Showcase",
+        "Whole pages, [[only Monsoon]]",
+        "Full templates built with the stylesheet and nothing else. Open one, resize it, switch your theme, then read the source."
+      ],
+      "utilities": [
+        "Utilities",
+        "{n} classes, [[every one documented]]",
+        "Each category has a page with every class, the exact CSS it writes, its variants and a live example."
+      ],
+      "guides": [
+        "Guides",
+        "Learn the ideas [[behind Monsoon]]",
+        ""
+      ],
+      "faq": [
+        "FAQ",
+        "Questions [[people ask]]",
+        ""
+      ]
+    },
+    "seeAllWhy": "See all {n} with live demos",
+    "browseComponents": "Browse all {n} components",
+    "seeTemplates": "See all {n} templates",
+    "searchClasses": "Search every class",
+    "classReference": "Class reference",
+    "finalTitle": "Paste one line. [[Start building.]]",
+    "finalLead": "Free and open source under the MIT license.",
+    "readDocs": "Read the docs",
+    "star": "Star on GitHub",
+    "faqs": [
+      [
+        "How do I use utility-first CSS without a build step?",
+        "Add one tag, `<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/monsooncss\">`, and write classes such as `px-4`, `md:grid-cols-3` or `hover:bg-primary` in your HTML. Every class is already in the file, so there is no compiler, no config file and no watcher to run."
+      ],
+      [
+        "Is a CSS framework from a CDN fine for production?",
+        "Yes. The file is cached by the browser after the first visit, and you can pin an exact version such as `monsooncss@{version}`. If you want a smaller file, run `npx monsooncss purge` once and serve the result yourself."
+      ],
+      [
+        "How do I generate a whole theme from one color in CSS?",
+        "Set `--seed` to any CSS color, for example `:root { --seed: #0d9488; }`. Monsoon derives primary, secondary, accent, surfaces, muted text, borders and the focus ring from it with OKLCH relative colors, in pure CSS. Put `style=\"--seed: teal\"` on any element to theme only that section."
+      ],
+      [
+        "How does dark mode work?",
+        "It is automatic. Monsoon follows `prefers-color-scheme`, and you can force a scheme with `class=\"dark\"`, `class=\"light\"` or `data-theme=\"dark\"` on the root element or on any section. Semantic colors such as `bg-surface` and `text-foreground` switch on their own, so most pages need no `dark:` classes at all."
+      ],
+      [
+        "Do the components need JavaScript?",
+        "No. Dialogs use the native `dialog` element, menus and popovers use the `popover` attribute or `details`, toggles are real checkboxes. Everything is CSS on top of native HTML, so it works in any stack."
+      ],
+      [
+        "Why does my own class named hero or chip look different?",
+        "Monsoon uses short component names such as `hero`, `btn`, `chip`, `ring`, `radio`, `menu`, `dropdown` and `prose`, so a class of yours with the same name picks up Monsoon's styles too. Rename your class (a prefix such as `app-` is enough) or purge the stylesheet. Since 0.2.1, `sheet` only styles `dialog` and popover elements. Prefixed aliases are planned, see the changelog."
+      ],
+      [
+        "Is the color contrast accessible?",
+        "The seed formulas push the primary color out of the lightness band where neither white nor dark text is safe, and flip the foreground to match. The test suite checks 4.5:1 (WCAG AA) for every token pair across named seeds and a sweep of sRGB seeds, in light and dark mode."
+      ],
+      [
+        "What is not supported?",
+        "Stacked variants on static classes such as `dark:hover:bg-muted` and the important modifier are not part of a prebuilt stylesheet. Arbitrary values such as `w-[37px]` work with the optional `monsoon.js` script or the purge CLI, stacked variants included. For anything else, a `style` attribute or a few lines of your own CSS next to Monsoon work fine."
+      ]
+    ]
+  }
+}

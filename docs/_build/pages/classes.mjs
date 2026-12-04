@@ -1,6 +1,6 @@
 // The searchable class reference and the compact class index the browser
 // loads for it (also used by the "how it works" editor on the landing page).
-import { page, docsShell, esc, faqList, faqLd, breadcrumbLd, code, INDEX, BASE_COUNT, VARIANT_COUNT, fmt, SITE, STATE, I } from '../lib.mjs';
+import { page, docsShell, esc, faqList, faqLd, breadcrumbLd, code, INDEX, BASE_COUNT, VARIANT_COUNT, fmt, SITE, STATE, I, listbox } from '../lib.mjs';
 import { escapeClass } from '../../../bin/css.mjs';
 import { CAT_INFO } from './utilities.mjs';
 
@@ -48,16 +48,8 @@ export function classesPage() {
 <div v-data="{ q: startQuery, cat: startCat, vr: '', limit: 60 }">
   <div class="ref-bar">
     <label class="filter-input ref-q">${I.search}<span class="sr-only">Search classes</span><input id="ref-q" type="search" placeholder="Search, for example bg-primary, md:grid-cols or gap" v-model="q" @input="limit = 60" autocomplete="off" spellcheck="false"></label>
-    <label class="sr-only" for="ref-cat">Category</label>
-    <select id="ref-cat" class="ref-select" v-model="cat" @change="limit = 60">
-      <option value="all">All categories</option>
-      ${cats.map(([c]) => `<option value="${c}">${esc((CAT_INFO[c] || [c])[0])}</option>`).join('\n      ')}
-    </select>
-    <label class="sr-only" for="ref-vr">Supports variant</label>
-    <select id="ref-vr" class="ref-select" v-model="vr" @change="limit = 60">
-      <option value="">Any variant</option>
-      ${VARIANT_ORDER.map((v) => `<option value="${v}">Has ${v}:</option>`).join('\n      ')}
-    </select>
+    ${listbox({ id: 'ref-cat', label: 'Category', model: 'cat', onPick: 'cat = $event.detail; limit = 60', options: [['all', 'All categories'], ...cats.map(([c]) => [c, (CAT_INFO[c] || [c])[0]])] })}
+    ${listbox({ id: 'ref-vr', label: 'Supports variant', model: 'vr', onPick: 'vr = $event.detail; limit = 60', options: [['', 'Any variant'], ...VARIANT_ORDER.map((v) => [v, `Has ${v}:`])] })}
   </div>
   <p class="ref-count" aria-live="polite"><span v-text="total(q, cat, vr, S.idx)">${fmt(BASE_COUNT)}</span> classes match<span v-show="total(q, cat, vr, S.idx) > limit">, showing the first <span v-text="limit"></span></span>.</p>
   <noscript><p class="note-box note-warn">The search needs JavaScript. The category pages in the sidebar list every class without it.</p></noscript>

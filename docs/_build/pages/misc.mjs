@@ -1,8 +1,9 @@
 // Showcase index, playground and the 404 page.
-import { page, esc, u, I, windowBar, fileIcon, breadcrumbs, breadcrumbLd, SITE, VERSION, STATE } from '../lib.mjs';
+import { page, esc, u, I, windowBar, fileIcon, breadcrumbs, breadcrumbLd, SITE, VERSION, STATE, listbox, hueSlider } from '../lib.mjs';
 import { showcaseCards, SEEDS } from './home.mjs';
 import { frameDoc } from './components.mjs';
 import { presets } from '../presets.mjs';
+import { puddle } from '../art-wc.mjs';
 
 export function showcasePage(showcase) {
   const crumbs = [['Monsoon', 'index.html'], ['Showcase', 'showcase.html']];
@@ -36,17 +37,11 @@ export function showcasePage(showcase) {
 
 export function playgroundPage() {
   const crumbs = [['Monsoon', 'index.html'], ['Playground', 'playground.html']];
-  const tabs = presets
-    .map((p, i) => `<option value="${i}">${esc(p.label)}</option>`)
-    .join('');
   const body = `
 <section class="pg" v-data="{ code: pgStart(), mode: '', seed: '#3b5bdb', p: '' }">
   <div class="pg-bar">
     <h1 class="pg-title">Playground</h1>
-    <label class="sr-only" for="pg-preset">Start from an example</label>
-    <select id="pg-preset" class="ref-select" v-model="p" @change="code = presets[p].code">
-      <option value="" disabled selected>Load an example</option>${tabs}
-    </select>
+    ${listbox({ id: 'pg-preset', label: 'Start from an example', model: 'p', onPick: 'p = $event.detail; code = presets[p].code', options: [['', 'Load an example'], ...presets.map((x, i) => [String(i), x.label])] })}
     <div class="seg" role="group" aria-label="Preview width">
       ${[[0, 'Full'], [1024, '1024'], [768, '768'], [375, '375']].map(([w, l]) => `<button type="button" @click="pvSet('pg', ${w})" :aria-pressed="(PV.pg || 0) === ${w} ? 'true' : 'false'" aria-pressed="${w === 0}">${l}</button>`).join('')}
     </div>
@@ -55,7 +50,7 @@ export function playgroundPage() {
       <button type="button" @click="mode = 'light'" :aria-pressed="mode === 'light' ? 'true' : 'false'" aria-pressed="false">Light</button>
       <button type="button" @click="mode = 'dark'" :aria-pressed="mode === 'dark' ? 'true' : 'false'" aria-pressed="false">Dark</button>
     </div>
-    <label class="pg-seed"><span>--seed</span><input type="color" class="swatch-input" value="#3b5bdb" v-model="seed" aria-label="Preview seed color"></label>
+    <span class="pg-seed"><span>--seed</span>${hueSlider('Preview seed hue', 'seed = $event.detail', 'wc-hue-sm')}</span>
     <button type="button" class="btn-mini" @click="shareCode(code)">${I.external}<span>Copy share link</span></button>
   </div>
   <div class="pg-grid">
@@ -99,8 +94,7 @@ export function notFound() {
 <section class="band band-hero-sm">
   <div class="frame">
     <div class="nf">
-      <img src="${u('assets/mascot.svg')}" width="452" height="452" alt="Mo the red panda with an umbrella, looking for the page you asked for" class="nf-mo art-light">
-      <img src="${u('assets/mascot-dark.svg')}" width="452" height="452" alt="" class="nf-mo art-dark">
+      <div class="wc-nf-art">${puddle()}</div>
       <p class="kicker">Error 404</p>
       <h1 class="page-title">This page blew away</h1>
       <p class="page-lead">The address may be mistyped, or the page moved. Search for it with <kbd>Ctrl</kbd> <kbd>K</kbd>, or land somewhere good.</p>

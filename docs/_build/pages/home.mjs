@@ -3,25 +3,18 @@
 // showcase gallery, guides and FAQ.
 import {
   page, code, terminal, pre, copyButton, windowBar, fileIcon, termIcon, esc, art, faqList, faqLd, breadcrumbLd, u, I,
-  SITE, REPO, NPM, CDN, VERSION, BASE_COUNT, VARIANT_COUNT, fmt, STATE, INDEX,
+  SITE, REPO, NPM, CDN, VERSION, BASE_COUNT, VARIANT_COUNT, fmt, STATE, INDEX, strings, setLang, homeOf, md,
 } from '../lib.mjs';
+import { heroPainting, swatchFan, dayNightSheet, rainGauge, oneSheet } from '../art-wc.mjs';
 import { presets } from '../presets.mjs';
 import { frameDoc, thumbHtml } from './components.mjs';
 import { CAT_INFO } from './utilities.mjs';
 import { whyGrid } from './why.mjs';
 
 export { SEEDS } from '../lib.mjs';
-import { SEEDS } from '../lib.mjs';
+import { SEEDS, hueSlider } from '../lib.mjs';
 
-export const homeFaqs = [
-  ['How do I use utility-first CSS without a build step?', 'Add one tag, `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/monsooncss">`, and write classes such as `px-4`, `md:grid-cols-3` or `hover:bg-primary` in your HTML. Every class is already in the file, so there is no compiler, no config file and no watcher to run.'],
-  ['Is a CSS framework from a CDN fine for production?', `Yes. The file is cached by the browser after the first visit, and you can pin an exact version such as \`monsooncss@${VERSION}\`. If you want a smaller file, run \`npx monsooncss purge\` once and serve the result yourself.`],
-  ['How do I generate a whole theme from one color in CSS?', 'Set `--seed` to any CSS color, for example `:root { --seed: #0d9488; }`. Monsoon derives primary, secondary, accent, surfaces, muted text, borders and the focus ring from it with OKLCH relative colors, in pure CSS. Put `style="--seed: teal"` on any element to theme only that section.'],
-  ['How does dark mode work?', 'It is automatic. Monsoon follows `prefers-color-scheme`, and you can force a scheme with `class="dark"`, `class="light"` or `data-theme="dark"` on the root element or on any section. Semantic colors such as `bg-surface` and `text-foreground` switch on their own, so most pages need no `dark:` classes at all.'],
-  ['Do the components need JavaScript?', 'No. Dialogs use the native `dialog` element, menus and popovers use the `popover` attribute or `details`, toggles are real checkboxes. Everything is CSS on top of native HTML, so it works in any stack.'],
-  ['Is the color contrast accessible?', 'The seed formulas push the primary color out of the lightness band where neither white nor dark text is safe, and flip the foreground to match. The test suite checks 4.5:1 (WCAG AA) for every token pair across named seeds and a sweep of sRGB seeds, in light and dark mode.'],
-  ['What is not supported?', 'Stacked variants on static classes such as `dark:hover:bg-muted` and the important modifier are not part of a prebuilt stylesheet. Arbitrary values such as `w-[37px]` work with the optional `monsoon.js` script or the purge CLI, stacked variants included. For anything else, a `style` attribute or a few lines of your own CSS next to Monsoon work fine.'],
-];
+export const homeFaqs = strings('en').home.faqs.map(([q, a]) => [q, a.replace('{version}', VERSION)]);
 
 // ---- Small pieces ----
 
@@ -32,12 +25,22 @@ const band = (id, label, inner, cls = '') => `<section${id ? ` id="${id}"` : ''}
 ${inner}
   </div>
 </section>`;
-const head = (id, kicker, title, lead, artName) => `<div class="sec-head">
-  ${artName ? art(artName, 'sec-art') : ''}
+const SPOTS = { 'rain-gauge': rainGauge, 'seed-theme': swatchFan, 'dark-mode': dayNightSheet, cdn: oneSheet, 'no-build': oneSheet };
+/** Fills {name} placeholders. */
+const fill = (s, v = {}) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
+/** [[words]] become the washed phrase of a title. */
+const washed = (s) => s.replace(/\[\[(.+?)\]\]/g, '<span class="wc-wash">$1</span>');
+const head = (id, kicker, title, lead, artName) => `<div class="sec-head${artName ? ' has-spot' : ''}">
+  ${artName ? `<span class="wc-spot-wrap" aria-hidden="true">${SPOTS[artName] ? SPOTS[artName]() : art(artName, 'sec-art')}</span>` : ''}
   <p class="kicker">${kicker}</p>
-  <h2 id="${id}-title" class="sec-title">${title}</h2>
+  <h2 id="${id}-title" class="sec-title">${washed(title)}</h2>
   ${lead ? `<p class="sec-lead">${lead}</p>` : ''}
 </div>`;
+/** A section head from the strings of the page language. */
+const headT = (id, v = {}, artName = '') => {
+  const [k, title, lead] = strings().home.sections[id];
+  return head(id, fill(k, v), fill(title, v), fill(lead, v), artName);
+};
 
 /** Wraps responsive and container prefixes in spans the page can light up. */
 function markTokens(html) {
@@ -274,7 +277,7 @@ function bentoNative() {
 function bentoSeed() {
   return `<div v-data="{ seed: '#3b5bdb' }">
   <div class="flex flex-wrap items-center gap-2 mb-3">
-    <input type="color" class="swatch-input" value="#3b5bdb" v-model="seed" aria-label="Seed color">
+    ${hueSlider('Seed hue', 'seed = $event.detail', 'wc-hue-sm')}
     ${SEEDS.slice(0, 6).map(([n, h]) => `<button type="button" class="swatch" style="--swatch:${h}" @click="seed = '${h}'" :aria-pressed="seed === '${h}' ? 'true' : 'false'" aria-pressed="${h === '#3b5bdb'}" aria-label="${n}"></button>`).join('')}
     <code class="cap-mini ml-auto" v-text="'--seed: ' + seed">--seed: #3b5bdb</code>
   </div>
@@ -370,8 +373,8 @@ function seedPanel(mode) {
 function seedSection() {
   return `<div v-data="{ seed: '#3b5bdb' }">
   <div class="seed-bar">
-    <div class="flex items-center gap-3">
-      <input type="color" class="swatch-input swatch-input-lg" value="#3b5bdb" v-model="seed" aria-label="Seed color picker">
+    <div class="flex flex-wrap items-center gap-3">
+      ${hueSlider('Seed hue', 'seed = $event.detail', 'wc-hue-lg')}
       <div><label for="seed-text" class="block text-xs font-medium text-muted-foreground">--seed</label><input id="seed-text" class="seed-text" value="#3b5bdb" v-model.debounce="seed" spellcheck="false" autocomplete="off"></div>
     </div>
     <div class="flex flex-wrap gap-2.5" role="group" aria-label="Preset seed colors">
@@ -427,69 +430,96 @@ export function showcaseCards(showcase) {
 
 // ---- Page ----
 
-export function home({ purge, showcase, guides, why = [] }) {
+// On the English root page, a first visit goes to the visitor's language when
+// the site has it. Any later choice in the language menu is remembered.
+const LANG_REDIRECT = `<script>(function(){try{if(localStorage.getItem('monsoon:lang'))return;var l=(navigator.languages&&navigator.languages[0]||navigator.language||'').toLowerCase().slice(0,2);if(l==='pt'||l==='es'||l==='ja'){localStorage.setItem('monsoon:lang',l);location.replace(l+'/')}}catch(e){}})();</script>
+`;
+
+const PIGMENTS = [
+  ['viridian', '#14806a'], ['cerulean', '#2a7fb8'], ['rose', '#d1336b'], ['gamboge', '#c98a10'], ['indigo', '#4b4fb3'], ['sienna', '#b4502b'],
+];
+
+/** The paint tin: a radio group of pigment pans that sets --seed for the whole site. */
+function paintTin(H) {
+  return `<div class="wc-tin" data-paint-tin>
+  <p class="wc-tin-label" id="wc-tin-label">${esc(H.tinLabel)}</p>
+  <div class="wc-pans" role="radiogroup" aria-labelledby="wc-tin-label">
+    ${PIGMENTS.map(([k, hex], i) => `<button type="button" role="radio" class="wc-pan" data-pigment="${hex}" style="--pan:${hex}" aria-checked="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><span class="wc-pan-paint" aria-hidden="true"></span><span class="wc-pan-name">${esc(H.pigments[k])}</span></button>`).join('')}
+  </div>
+  <p class="wc-tin-hint">${esc(H.tinHint)} <code class="wc-seed-code">--seed: <span data-seed-out>#14806a</span></code></p>
+</div>`;
+}
+
+export function home({ purge, showcase, guides, why = [], lang = 'en' }) {
+  setLang(lang);
+  const H = strings(lang).home;
   const comps = STATE.components;
-  const h1Cls = 'text-5xl sm:text-7xl lg:text-8xl font-extrabold tracking-tight text-balance';
-  const pCls = 'text-lg sm:text-xl text-muted-foreground max-w-2xl';
+  const V = { version: VERSION, components: comps.length, base: fmt(BASE_COUNT), variants: fmt(VARIANT_COUNT), brotli: STATE.brotli, gzip: STATE.gzip };
+  const faqs = H.faqs.map(([q, a]) => [q, fill(a, V)]);
   const teaser = ['button', 'toggle', 'badge', 'alert', 'tabs', 'avatar-group', 'progress', 'rating', 'stats', 'breadcrumbs', 'kbd', 'chip']
     .map((s) => comps.find((c) => c.slug === s))
     .filter(Boolean);
+  const more = (text, href) => `<p class="center-cta"><a href="${u(href)}" class="cta-secondary">${esc(text)} ${I.arrowRight}</a></p>`;
 
   const body = `
-${band('', '', `
-    <div class="lp-hero">
-      <div class="hero-bg" aria-hidden="true"></div>
-      <div class="hero-copy">
-        <a href="${REPO}/blob/main/CHANGELOG.md" class="hero-badge"><span class="hero-badge-new">New in v${VERSION}</span><span class="hero-badge-text">Arbitrary values with no build step, bare color names like bg-red, ${comps.length} components</span>${I.arrowRight}</a>
-        ${cap(h1Cls)}
-        <h1 class="${h1Cls}">Style anything. <span class="text-gradient">Build nothing.</span></h1>
-        ${cap(pCls)}
-        <p class="${pCls}">Monsoon is utility-first CSS in one file from a CDN. Every class is already written, a whole theme grows from one <code>--seed</code> color, dark mode is automatic and ${comps.length} components run on native HTML with no JavaScript.</p>
-        <div class="hero-cta">
-          <a href="${u('docs/introduction.html')}" class="cta-primary">Get started ${I.arrowRight}</a>
-          <button type="button" class="cta-search" @click="openSearch()" v-data>${I.search}<span>Quick search</span><span class="kbd-group" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
+<section class="wc-hero" aria-labelledby="wc-hero-title">
+  <div class="wc-hero-in">
+    <div class="wc-hero-copy">
+      <a href="${REPO}/blob/main/CHANGELOG.md" class="hero-badge"><span class="hero-badge-new">${esc(fill(H.badge, V))}</span><span class="hero-badge-text">${esc(H.badgeText)}</span>${I.arrowRight}</a>
+      <h1 id="wc-hero-title" class="wc-h1"><span class="wc-h1-a">${esc(H.h1a)}</span> <span class="wc-h1-b"><span class="wc-wash wc-wash-xl">${esc(H.h1b)}</span></span></h1>
+      <p class="wc-lead">${fill(H.lead, V)}</p>
+      <div class="hero-cta">
+        <a href="${u('docs/introduction.html')}" class="cta-primary">${esc(H.start)} ${I.arrowRight}</a>
+        <button type="button" class="cta-search" @click="openSearch()" v-data>${I.search}<span>${esc(H.search)}</span><span class="kbd-group" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd></span></button>
+      </div>
+      <div class="hero-install" v-data><code id="hero-npm"><span class="prompt">$</span>npm i monsooncss</code>${copyButton('hero-npm', 'install command')}</div>
+    </div>
+    <div class="wc-hero-art">
+      <div class="wc-board">
+        <span class="wc-tape wc-tape-a" aria-hidden="true"></span><span class="wc-tape wc-tape-b" aria-hidden="true"></span>
+        <div class="wc-paper" data-rain tabindex="0" role="group" aria-label="${esc(H.sheetHint)}">
+          ${heroPainting({ title: H.painting })}
+          <div class="wc-rain" aria-hidden="true"></div>
         </div>
-        <div class="hero-install" v-data><code id="hero-npm"><span class="prompt">$</span>npm i monsooncss</code>${copyButton('hero-npm', 'install command')}</div>
+        <p class="wc-paper-note" aria-hidden="true">${esc(H.sheetHint)}</p>
       </div>
-      <div class="hero-art">
-        <div class="hero-art-glow" aria-hidden="true"></div>
-        <img src="${u('assets/mascot.svg')}" width="452" height="452" class="mascot art-light" alt="Mo the red panda in a raincoat, holding a colorful umbrella">
-        <img src="${u('assets/mascot-dark.svg')}" width="452" height="452" class="mascot art-dark" alt="Mo the red panda in a raincoat, holding a colorful umbrella">
-      </div>
-    </div>`, 'band-hero')}
+      ${paintTin(H)}
+    </div>
+  </div>
+</section>
 
-${band('', '', `
-    <dl class="lp-stats">
-      <div><dt>Utility classes</dt><dd>${fmt(BASE_COUNT)}</dd><dd class="stat-sub">plus ${fmt(VARIANT_COUNT)} variants</dd></div>
-      <div><dt>Components</dt><dd>${comps.length}</dd><dd class="stat-sub">native HTML, zero JavaScript</dd></div>
-      <div><dt>Whole file, brotli</dt><dd>${STATE.brotli}</dd><dd class="stat-sub">${STATE.gzip} gzip, cached once</dd></div>
-      <div><dt>Build steps</dt><dd>0</dd><dd class="stat-sub">link it and write HTML</dd></div>
-    </dl>`, 'band-stats')}
+<section class="wc-swatches" aria-label="Monsoon in numbers">
+  <div class="wc-swatches-in">
+    <dl class="lp-stats wc-stats">
+      ${H.stats.map(([dt, dd, sub], i) => `<div class="wc-stat" style="--i:${i}"><dt>${esc(dt)}</dt><dd>${esc(fill(dd, V))}</dd><dd class="stat-sub">${esc(fill(sub, V))}</dd></div>`).join('\n      ')}
+    </dl>
+  </div>
+</section>
 
-${band('editor', 'LIVE EDITOR', `
-    ${head('editor', 'Live editor', 'Type a class, see it render', 'The editor is plain HTML with Monsoon classes. The preview loads the same stylesheet you would link in production and updates on every keystroke.', 'no-build')}
+${band('editor', '', `
+    ${headT('editor', V, 'no-build')}
     ${liveEditor()}`)}
 
-${band('responsive', 'RESPONSIVE', `
-    ${head('responsive', 'Responsive design', 'Drag the edge, watch the prefixes switch', 'Mobile first breakpoints for the viewport, container queries for components. Drag the handle or pick a preset: the prefixes that apply at the current width light up in the code.', 'responsive')}
-    ${responsiveDemo()}`)}
+${band('responsive', '', `
+    ${headT('responsive', V)}
+    ${responsiveDemo()}`, 'wc-wet')}
 
-${band('how', 'HOW IT WORKS', `
-    ${head('how', 'How it works', 'Every class is already in the file', 'Nothing scans your markup at build time. Type a class and see the rule it maps to in the stylesheet you linked; switch to the terminal for the optional purge step.', 'cdn')}
+${band('how', '', `
+    ${headT('how', V, 'cdn')}
     ${howItWorks(purge)}`)}
 
-${band('features', 'FEATURES', `
-    ${head('features', 'Everything in one file', 'Modern CSS, already written for you', 'Each card is a live demo built with the classes it describes.', '')}
-    ${bento()}`)}
+${band('features', '', `
+    ${headT('features', V)}
+    ${bento()}`, 'wc-wet')}
 
-${band('seed', 'SEED THEMING', `
-    ${head('seed', 'Theming with one color', 'Pick a seed, get a whole theme', 'Buttons, cards, charts and tables re-theme live in light and dark mode. Contrast ratios are measured from what your browser actually paints.', 'seed-theme')}
+${band('seed', '', `
+    ${headT('seed', V, 'seed-theme')}
     ${seedSection()}`)}
 
-${band('dark', 'DARK MODE', `
+${band('dark', '', `
     <div class="split-sec">
       <div>
-        ${head('dark', 'Dark mode', 'Flip one element tree', 'Monsoon follows the operating system by default. Add <code>class="dark"</code> or <code>class="light"</code> to the root or to any section and every semantic color inside follows: backgrounds, text, borders and the focus ring.', 'dark-mode')}
+        ${headT('dark', V, 'dark-mode')}
         ${code(`<html data-theme="dark">
 
 <!-- or one section only -->
@@ -498,59 +528,62 @@ ${band('dark', 'DARK MODE', `
 </section>`, 'html', 'dark.html')}
       </div>
       ${darkTree()}
-    </div>`)}
+    </div>`, 'wc-wet')}
 
-${band('why', 'WHY MONSOON', `
-    ${head('why', 'Why Monsoon', `${why.length} things Monsoon does differently`, 'No build in production, arbitrary values without one, a theme from one color, tested contrast and native components. Every reason has a live demo.', '')}
+${band('why', '', `
+    ${headT('why', { ...V, n: why.length }, 'rain-gauge')}
     ${whyGrid(why)}
-    <p class="center-cta"><a href="${u('why.html')}" class="cta-secondary">See all ${why.length} with live demos ${I.arrowRight}</a></p>
+    ${more(fill(H.seeAllWhy, { n: why.length }), 'why.html')}
     <div class="purge-anim">
       ${terminal('npx monsooncss purge "src/**/*.{html,jsx,vue}" -o public/monsoon.css', 'bash', purge.lines.join('\n'))}
     </div>`)}
 
-${band('components', 'COMPONENTS', `
-    ${head('components', `${comps.length} components`, 'Real components, zero JavaScript', 'Forms, actions, navigation, overlays and data display. Every one is a class on native HTML, follows the seed and both schemes, and gives way to utilities.', 'native-components')}
+${band('components', '', `
+    ${headT('components', { ...V, n: comps.length })}
     <div class="teaser-grid">
       ${teaser.map((c) => `<div class="teaser"><div class="thumb" aria-hidden="true"><div class="thumb-in" inert v-pre>${thumbHtml(c.html)}</div></div><a href="${u(`components/${c.slug}.html`)}" class="teaser-name stretched">${esc(c.name)}</a></div>`).join('\n      ')}
     </div>
-    <p class="center-cta"><a href="${u('components.html')}" class="cta-secondary">Browse all ${comps.length} components ${I.arrowRight}</a></p>`)}
+    ${more(fill(H.browseComponents, { n: comps.length }), 'components.html')}`, 'wc-wet')}
 
-${band('showcase', 'IN THE WILD', `
-    ${head('showcase', 'Showcase', 'Whole pages, only Monsoon', 'Full templates built with the stylesheet and nothing else. Open one, resize it, switch your theme, then read the source.', 'grid-layout')}
+${band('showcase', '', `
+    ${headT('showcase', V)}
     <div class="show-grid">
     ${showcaseCards(showcase.slice(0, 6))}
     </div>
-    <p class="center-cta"><a href="${u('showcase.html')}" class="cta-secondary">See all ${showcase.length} templates ${I.arrowRight}</a></p>`)}
+    ${more(fill(H.seeTemplates, { n: showcase.length }), 'showcase.html')}`)}
 
-${band('utilities', 'REFERENCE', `
-    ${head('utilities', 'Utilities', `${fmt(BASE_COUNT)} classes, every one documented`, 'Each category has a page with every class, the exact CSS it writes, its variants and a live example.', '')}
+${band('utilities', '', `
+    ${headT('utilities', { ...V, n: fmt(BASE_COUNT) })}
     <div class="cat-grid">
       ${Object.entries(INDEX.classes.reduce((m, c) => ((m[c.category] = (m[c.category] || 0) + 1), m), {}))
         .map(([c, n]) => `<a href="${u(`utilities/${c}.html`)}" class="cat-card"><span class="cat-name">${esc((CAT_INFO[c] || [c])[0])}</span><span class="cat-n">${fmt(n)}</span></a>`)
         .join('\n      ')}
-      <a href="${u('classes.html')}" class="cat-card cat-all"><span class="cat-name">Search every class</span><span class="cat-n">Class reference ${I.arrowRight}</span></a>
-    </div>`)}
+      <a href="${u('classes.html')}" class="cat-card cat-all"><span class="cat-name">${esc(H.searchClasses)}</span><span class="cat-n">${esc(H.classReference)} ${I.arrowRight}</span></a>
+    </div>`, 'wc-wet')}
 
-${band('guides', 'GUIDES', `
-    ${head('guides', 'Guides', 'Learn the ideas behind Monsoon', '', '')}
+${band('guides', '', `
+    ${headT('guides', V)}
     <div class="guide-grid">
-      ${guides.map((g) => `<a href="${u(`${g.slug}.html`)}" class="guide-card"><span class="related-kicker">${esc(g.kicker)}</span><span class="guide-title">${esc(g.title)}</span><span class="related-desc">${esc(g.blurb)}</span></a>`).join('\n      ')}
+      ${guides.map((g) => `<a href="${u(`${g.slug}.html`)}" class="guide-card" lang="en"><span class="related-kicker">${esc(g.kicker)}</span><span class="guide-title">${esc(g.title)}</span><span class="related-desc">${esc(g.blurb)}</span></a>`).join('\n      ')}
     </div>`)}
 
-${band('faq', 'FAQ', `
+${band('faq', '', `
     <div class="faq-wrap">
-      ${head('faq', 'FAQ', 'Questions people ask', '', '')}
-      ${faqList(homeFaqs)}
-    </div>`)}
+      ${headT('faq', V)}
+      ${faqList(faqs)}
+    </div>`, 'wc-wet')}
 
-${band('', '', `
-    <div class="final-cta">
-      <img src="${u('assets/mascot.svg')}" width="140" height="140" class="art-light final-mo" alt="" loading="lazy"><img src="${u('assets/mascot-dark.svg')}" width="140" height="140" class="art-dark final-mo" alt="" loading="lazy">
-      <h2 class="final-title">Paste one line. Start building.</h2>
-      <p class="final-lead">Free and open source under the MIT license.</p>
+<section class="wc-final" aria-labelledby="wc-final-title">
+  <div class="wc-final-in">
+    <div class="wc-final-art" aria-hidden="true">${heroPainting({ title: '' }).replace('role="img" aria-labelledby="wc-hero-t"', 'aria-hidden="true" focusable="false"').replace(/<title[^>]*>.*?<\/title>/, '').replace(/wc-hero-t/g, 'wc-final-t')}</div>
+    <div class="wc-final-copy">
+      <h2 id="wc-final-title" class="wc-final-title">${washed(H.finalTitle)}</h2>
+      <p class="final-lead">${esc(H.finalLead)}</p>
       <div class="final-code">${code(`<link rel="stylesheet" href="${CDN}">`, 'html', 'index.html')}</div>
-      <div class="hero-cta is-center"><a href="${u('docs/introduction.html')}" class="cta-primary">Read the docs ${I.arrowRight}</a><a href="${REPO}" class="cta-secondary">${I.github} Star on GitHub</a></div>
-    </div>`, 'band-final')}`;
+      <div class="hero-cta"><a href="${u('docs/introduction.html')}" class="cta-primary">${esc(H.readDocs)} ${I.arrowRight}</a><a href="${REPO}" class="cta-secondary">${I.github} ${esc(H.star)}</a></div>
+    </div>
+  </div>
+</section>`;
 
   const jsonld = [
     {
@@ -570,18 +603,25 @@ ${band('', '', `
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       author: { '@type': 'Person', name: 'Alexandre Kohler', url: 'https://github.com/kwy404' },
       image: `${SITE}assets/og.png`,
+      inLanguage: lang === 'pt' ? 'pt-BR' : lang,
     },
+    { '@type': 'SoftwareSourceCode', name: 'monsooncss', codeRepository: REPO, programmingLanguage: 'CSS', runtimePlatform: 'Web browsers', license: 'https://opensource.org/licenses/MIT', version: VERSION, author: { '@type': 'Person', name: 'Alexandre Kohler', url: 'https://github.com/kwy404' } },
     { '@type': 'WebSite', name: 'Monsoon', url: SITE, potentialAction: { '@type': 'SearchAction', target: `${SITE}classes.html?q={search_term_string}`, 'query-input': 'required name=search_term_string' } },
-    faqLd(homeFaqs),
-    breadcrumbLd([['Monsoon', 'index.html']]),
+    faqLd(faqs),
+    breadcrumbLd([['Monsoon', homeOf(lang)]]),
   ];
 
-  return page({
-    path: 'index.html',
+  const html = page({
+    path: homeOf(lang),
     layout: 'landing',
-    title: 'Monsoon: utility-first CSS without a build step, from a CDN',
-    description: 'Utility-first CSS in one stylesheet. Link it from a CDN, theme it with one color, and get dark mode and components with no build step.',
+    title: H.title,
+    description: H.description,
+    imageAlt: H.imageAlt,
     body,
     jsonld,
+    alternates: homeOf,
+    head: lang === 'en' ? LANG_REDIRECT : '',
   });
+  setLang('en');
+  return html;
 }

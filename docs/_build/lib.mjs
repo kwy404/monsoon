@@ -4,6 +4,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { wcDefs } from './art-wc.mjs';
 
 export const BUILD = dirname(fileURLToPath(import.meta.url));
 export const DOCS = join(BUILD, '..');
@@ -16,7 +17,7 @@ export const VOODOO = 'https://cdn.jsdelivr.net/npm/voodoojs@1.0.0/dist/voodoo.f
 export const VOODOO_REPO = 'https://github.com/kwy404/Voodoo.js';
 export const AUTHOR_GH = 'https://github.com/kwy404';
 export const AUTHOR_LI = 'https://www.linkedin.com/in/alexandre-silva-173687256/';
-export const LASTMOD = '2026-10-15';
+export const LASTMOD = '2026-12-04';
 export const VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
 export const INDEX = JSON.parse(readFileSync(join(ROOT, 'scripts/classes.json'), 'utf8'));
 export const BASE_COUNT = INDEX.classes.length;
@@ -35,6 +36,22 @@ export const STATE = {
   guides: [],
 };
 
+// ---- Languages ----
+// The landing page is written in four languages from i18n/<lang>.json; the
+// documentation pages are in English and use the English shell.
+
+export const LANGS = ['en', 'pt', 'es', 'ja'];
+const STRINGS = Object.fromEntries(LANGS.map((l) => [l, JSON.parse(readFileSync(join(BUILD, 'i18n', `${l}.json`), 'utf8'))]));
+let LANG = 'en';
+export const setLang = (l) => {
+  LANG = l;
+};
+export const lang = () => LANG;
+export const strings = (l = LANG) => STRINGS[l];
+const L = () => STRINGS[LANG].shell;
+/** The home page of a language, relative to the site root. */
+export const homeOf = (l) => (l === 'en' ? 'index.html' : `${l}/index.html`);
+
 // ---- Relative links ----
 // Pages live at different depths (index.html, components/btn.html), so every
 // internal link goes through u(), which prefixes "../" as needed.
@@ -52,8 +69,8 @@ export const u = (p = '') => (/^(https?:|mailto:|#)/.test(p) ? p : PREFIX + p);
 
 const SHIKI = process.env.SHIKI_PATH || 'C:/Users/Hadouken Game Center/own/graphemely/node_modules/shiki/dist/index.mjs';
 const { createHighlighter } = await import(pathToFileURL(SHIKI).href);
-const LANGS = ['bash', 'html', 'css', 'js', 'ts', 'jsx', 'tsx', 'json', 'vue', 'svelte', 'astro', 'blade', 'php', 'python', 'ruby', 'erb', 'jinja', 'yaml', 'toml'];
-export const highlighter = await createHighlighter({ themes: ['light-plus', 'dark-plus'], langs: LANGS });
+const CODE_LANGS = ['bash', 'html', 'css', 'js', 'ts', 'jsx', 'tsx', 'json', 'vue', 'svelte', 'astro', 'blade', 'php', 'python', 'ruby', 'erb', 'jinja', 'yaml', 'toml'];
+export const highlighter = await createHighlighter({ themes: ['light-plus', 'dark-plus'], langs: CODE_LANGS });
 
 // ---- Text ----
 
@@ -180,38 +197,53 @@ export function icon(name) {
     .trim();
 }
 
+// Icons come from glyphfox (https://github.com/kwy404/glyphfox), inlined at build
+// time from icons.json (see fetch-icons.mjs) so the site makes no icon request.
+const GF = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'icons.json'), 'utf8')).icons;
+const gf = (name, size = 18) =>
+  GF[name]
+    .replace(/ class="[^"]*"/, '')
+    .replace(' xmlns="http://www.w3.org/2000/svg"', '')
+    .replace(/width="d+" height="d+"/, `width="${size}" height="${size}" focusable="false"`);
 const svg = (d, size = 18) =>
   `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 export const I = {
-  github:
-    '<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>',
-  search: svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
-  sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
-  moon: svg('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'),
-  system: svg('<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>'),
-  menu: svg('<path d="M4 7h16M4 12h16M4 17h16"/>', 20),
-  close: svg('<path d="M18 6 6 18M6 6l12 12"/>', 20),
-  chevron: svg('<path d="m9 6 6 6-6 6"/>', 14),
-  arrowRight: svg('<path d="M5 12h14M13 6l6 6-6 6"/>', 16),
-  arrowLeft: svg('<path d="M19 12H5M11 6l-6 6 6 6"/>', 16),
-  star: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>',
-  copy: svg('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>', 15),
-  check: svg('<path d="m5 12 5 5L20 7"/>', 15),
-  hash: svg('<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>', 15),
-  page: svg('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>', 15),
-  box: svg('<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>', 15),
-  code: svg('<path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 4l-4 16"/>', 15),
-  book: svg('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/>', 15),
-  rocket: svg('<path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2M9 11a12 12 0 0 1 11-8 12 12 0 0 1-8 11l-3 1-1-1z"/><circle cx="15" cy="9" r="1.5"/>', 15),
-  layers: svg('<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>', 15),
-  clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 15),
-  external: svg('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>', 14),
-  monitor: svg('<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>', 16),
-  tablet: svg('<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/>', 16),
-  phone: svg('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>', 16),
-  eye: svg('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', 15),
-  linkedin: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>',
+  github: gf('brand-github'),
+  search: gf('search'),
+  sun: gf('sun'),
+  moon: gf('moon'),
+  system: gf('monitor'),
+  menu: gf('menu', 20),
+  close: gf('x', 20),
+  chevron: gf('chevron-right', 14),
+  chevronDown: gf('chevron-down', 14),
+  arrowRight: gf('arrow-right', 16),
+  arrowLeft: gf('arrow-left', 16),
+  star: gf('star', 14),
+  copy: gf('copy', 15),
+  check: gf('check', 15),
+  hash: gf('hash', 15),
+  page: gf('file', 15),
+  box: gf('package', 15),
+  code: gf('code', 15),
+  book: gf('book', 15),
+  rocket: gf('rocket', 15),
+  layers: gf('layers', 15),
+  clock: gf('clock', 15),
+  external: gf('external-link', 14),
+  monitor: gf('monitor', 16),
+  tablet: gf('tablet', 16),
+  phone: gf('smartphone', 16),
+  eye: gf('eye', 15),
+  linkedin: gf('brand-linkedin', 16),
+  globe: gf('globe', 16),
+  umbrella: gf('umbrella', 18),
+  droplet: gf('droplet', 16),
+  palette: gf('palette', 18),
+  rain: gf('cloud-rain', 18),
 };
+// The old hand drawn set stays available for the few spots that need a custom glyph.
+export const svgIcon = svg;
 
 export const logo = (size = 28) =>
   `<img src="${u('assets/favicon.svg')}" width="${size}" height="${size}" alt="" class="shrink-0">`;
@@ -235,13 +267,36 @@ export function art(name, cls = '') {
 
 // ---- Theme, header, search, footer ----
 
+// Forced dark modes (Opera GX, Chromium auto dark, Samsung Internet) repaint
+// light pages unless the page says "only light". The script resolves the theme
+// before paint, keeps the meta tag and the inline color-scheme in step with it
+// and re-applies the site pigment the visitor picked in the paint tin.
 export const THEME_HEAD = `<meta name="color-scheme" content="light dark">
-<script>try{var t=localStorage.getItem('voodoo:theme');try{t=JSON.parse(t)}catch(e){}if(t==='light'||t==='dark'){var r=document.documentElement;r.setAttribute('data-theme',t);r.style.colorScheme=t}}catch(e){}</script>`;
+<script>(function(){var r=document.documentElement,q=matchMedia('(prefers-color-scheme: dark)');try{var t=localStorage.getItem('voodoo:theme');try{t=JSON.parse(t)}catch(e){}if(t==='light'||t==='dark')r.setAttribute('data-theme',t);var s=localStorage.getItem('monsoon:pigment');if(s&&/^#[0-9a-f]{6}$/i.test(s))r.style.setProperty('--seed',s)}catch(e){}function m(){var a=r.getAttribute('data-theme'),d=a?a==='dark':q.matches,c='only '+(d?'dark':'light'),e=document.querySelector('meta[name=color-scheme]');if(r.style.colorScheme!==c)r.style.colorScheme=c;if(e&&e.content!==c)e.content=c}m();new MutationObserver(m).observe(r,{attributes:true,attributeFilter:['data-theme','style']});if(q.addEventListener)q.addEventListener('change',m);document.addEventListener('DOMContentLoaded',m)})();</script>`;
 
 export const themeButton = (extra = '') =>
-  `<button type="button" class="theme-btn icon-btn ${extra}" data-theme-toggle aria-label="Theme: system. Switch to light" title="Theme">
+  `<button type="button" class="theme-btn icon-btn ${extra}" data-theme-toggle aria-label="Switch the theme" title="Theme">
   <span class="ti ti-system">${I.system}</span><span class="ti ti-light">${I.sun}</span><span class="ti ti-dark">${I.moon}</span>
 </button>`;
+
+/** A custom hue slider (role slider) that emits a "pick" event with an oklch() seed. Behavior lives in site.js. */
+export const hueSlider = (label, onPick, cls = '') =>
+  `<span class="wc-hue ${cls}" data-hue role="slider" tabindex="0" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="359" aria-valuenow="250" aria-valuetext="Hue 250" @pick="${onPick}"><span class="wc-hue-thumb" aria-hidden="true"></span></span>`;
+
+/**
+ * A custom listbox (button plus list of options) that replaces a native select.
+ * site.js opens it, moves the active option with the arrow keys and emits a
+ * "pick" event with the chosen value; `onPick` assigns it.
+ */
+export function listbox({ id, label, model, options, onPick }) {
+  return `<div class="wc-listbox" data-listbox :data-value="${model}" @pick="${onPick}">
+  <span id="${id}-l" class="sr-only">${esc(label)}</span>
+  <button type="button" id="${id}" class="ref-select wc-lb-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="${id}-list" aria-labelledby="${id}-l ${id}"><span class="wc-lb-val" v-text="lbLabel('${id}', ${model})">${esc(options[0][1])}</span>${I.chevronDown}</button>
+  <ul id="${id}-list" class="wc-lb-list" role="listbox" aria-labelledby="${id}-l" tabindex="-1" hidden>
+    ${options.map(([v, l], i) => `<li id="${id}-o${i}" role="option" data-value="${esc(String(v))}" aria-selected="${i === 0}"${v === null ? ' aria-disabled="true"' : ''}>${esc(l)}</li>`).join('\n    ')}
+  </ul>
+</div>`;
+}
 
 export const SEEDS = [
   ['Storm', '#3b5bdb'], ['Cyan', '#22d3ee'], ['Violet', '#8b5cf6'], ['Rose', '#f43f5e'], ['Teal', '#0d9488'],
@@ -264,7 +319,7 @@ export function exPicker(id, { label = 'Theme', cls = '' } = {}) {
     <span class="ex-row" role="group" aria-label="Seed color">
       <button type="button" class="swatch swatch-auto" @click="setEx({ seed: '' })" :aria-pressed="TH.seed ? 'false' : 'true'" aria-pressed="true" aria-label="Default seed" title="Default"></button>${sw}
     </span>
-    <label class="ex-custom"><input type="color" class="swatch-input" value="#3b5bdb" :value="TH.seed || '#3b5bdb'" @input="setEx({ seed: $event.target.value })"><span>Any color, as <code v-text="'--seed: ' + (TH.seed || 'default')">--seed: default</code></span></label>
+    <span class="ex-custom">${hueSlider('Any hue for the examples', 'setEx({ seed: $event.detail })')}<span>Any color, as <code v-text="'--seed: ' + (TH.seed || 'default')">--seed: default</code></span></span>
     <span class="ex-sub">Component corners</span>
     <span class="seg seg-sm" role="group" aria-label="Component corners">
       ${['sharp', 'default', 'round'].map((c) => `<button type="button" @click="setEx({ corners: '${c}' })" :aria-pressed="TH.corners === '${c}' ? 'true' : 'false'" aria-pressed="${c === 'default'}">${c[0].toUpperCase()}${c.slice(1)}</button>`).join('')}
@@ -291,25 +346,45 @@ function isActiveTop(match) {
   return c.startsWith(match);
 }
 
+/** Language menu: a button and a list of links (menu button pattern, arrow keys in site.js). */
+function langMenu() {
+  const cur = strings();
+  return `<div class="wc-lang" data-lang-menu>
+  <button type="button" class="icon-btn wc-lang-btn" aria-haspopup="true" aria-expanded="false" aria-controls="wc-lang-list" aria-label="${esc(L().language)}: ${esc(cur.name)}">${I.globe}<span>${cur.short}</span></button>
+  <ul id="wc-lang-list" class="wc-lang-list" role="menu" aria-label="${esc(L().language)}" hidden>
+    ${LANGS.map((l) => {
+      const s = strings(l);
+      const on = l === LANG && current() === homeOf(l);
+      return `<li role="none"><a role="menuitem" href="${u(homeOf(l))}" hreflang="${l === 'pt' ? 'pt-BR' : l}" lang="${l === 'pt' ? 'pt-BR' : l}" data-lang="${l}"${on ? ' aria-current="page"' : ''}><span class="wc-lang-code">${s.short}</span>${esc(s.name)}</a></li>`;
+    }).join('')}
+    ${LANG === 'en' ? '' : `<li role="none" class="wc-lang-note">${esc(L().docsInEnglish)}</li>`}
+  </ul>
+</div>`;
+}
+
 function header() {
-  const link = ([text, href, match, extra]) => {
+  const NAV = { docs: 'docs', components: 'components', utilities: 'utilities', showcase: 'showcase', playground: 'playground', why: 'why' };
+  const link = ([text0, href, match, extra]) => {
+    const text = L().nav[NAV[match]] || text0;
     const on = isActiveTop(match);
     return `<a href="${u(href)}" class="top-link${extra ? ` ${extra}` : ''}${on ? ' is-active' : ''}"${on ? ' aria-current="true"' : ''}>${text}</a>`;
   };
+  // The star count is read at build time only: the page itself makes no API request.
   const stars = STATE.stars ? fmt(STATE.stars) : '';
-  return `<a href="#main" class="skip-link">Skip to content</a>
+  return `<a href="#main" class="skip-link">${esc(L().skip)}</a>
 <header class="topbar" v-data>
   <div class="topbar-in">
-    <button type="button" class="icon-btn nav-toggle" @click="S.nav = true" aria-label="Open navigation" aria-controls="site-nav">${I.menu}</button>
-    <a href="${u('index.html')}" class="brand" aria-label="Monsoon home">${logo(28)}<span>Monsoon</span></a>
+    <button type="button" class="icon-btn nav-toggle" @click="S.nav = true" aria-label="${esc(L().openNav)}" aria-controls="site-nav">${I.menu}</button>
+    <a href="${u(homeOf(LANG))}" class="brand" aria-label="${esc(L().home)}">${logo(28)}<span>Monsoon</span></a>
     <a href="${REPO}/blob/main/CHANGELOG.md" class="ver-badge" title="Changelog">v${VERSION}</a>
     <nav class="top-nav" aria-label="Main">${TOP_NAV.map(link).join('')}</nav>
     <div class="top-right">
-      <button type="button" class="search-btn" @click="openSearch()" v-hotkey="mod+k" aria-label="Search the documentation" aria-haspopup="dialog">
-        ${I.search}<span class="search-btn-label">Search docs</span><span class="kbd-group" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+      <button type="button" class="search-btn" @click="openSearch()" v-hotkey="mod+k" aria-label="${esc(L().searchAria)}" aria-haspopup="dialog">
+        ${I.search}<span class="search-btn-label">${esc(L().search)}</span><span class="kbd-group" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd></span>
       </button>
-      <span class="author-top">Made by <a href="${AUTHOR_GH}" rel="me noopener">Alexandre Kohler</a><a href="${AUTHOR_LI}" class="author-ic" rel="me noopener" aria-label="Alexandre Kohler on LinkedIn">${I.linkedin}</a></span>
-      <a href="${REPO}" class="gh-btn" aria-label="Monsoon on GitHub"${stars ? ` data-stars="${STATE.stars}"` : ''}>${I.github}<span class="gh-stars"><span class="gh-star">${I.star}</span><span v-text="S.stars ? fmtNum(S.stars) : '${stars || 'Star'}'">${stars || 'Star'}</span></span></a>
+      <span class="author-top">${esc(L().madeBy)} <a href="${AUTHOR_GH}" rel="me noopener">Alexandre Kohler</a><a href="${AUTHOR_LI}" class="author-ic" rel="me noopener" aria-label="Alexandre Kohler on LinkedIn">${I.linkedin}</a></span>
+      <a href="${REPO}" class="gh-btn" aria-label="Monsoon on GitHub">${I.github}<span class="gh-stars"><span class="gh-star">${I.star}</span><span>${stars || 'Star'}</span></span></a>
+      ${langMenu()}
       ${themeButton()}
     </div>
   </div>
@@ -390,18 +465,18 @@ function footer() {
 <footer class="site-foot">
   <div class="foot-in">
     <div class="foot-brand">
-      <a href="${u('index.html')}" class="brand">${logo(30)}<span>Monsoon</span></a>
-      <p class="text-sm text-muted-foreground max-w-xs">Utility-first CSS with no build step. One stylesheet from a CDN, a whole theme from one seed color, dark mode and native components included.</p>
-      <p class="text-sm text-muted-foreground">Interactive parts built with <a href="${VOODOO_REPO}" class="font-medium text-foreground underline underline-offset-4">Voodoo.js</a>.</p>
+      <a href="${u(homeOf(LANG))}" class="brand">${logo(30)}<span>Monsoon</span></a>
+      <p class="text-sm text-muted-foreground max-w-xs">${esc(L().footBlurb)}</p>
+      <p class="text-sm text-muted-foreground wc-built">${L().builtWith}</p>
       <img src="${u('assets/mascot.svg')}" class="mascot-foot art-light" width="84" height="84" alt="" loading="lazy"><img src="${u('assets/mascot-dark.svg')}" class="mascot-foot art-dark" width="84" height="84" alt="" loading="lazy">
-    </div>${col('Docs', [
+    </div>${col(esc(L().footDocs), [
       ['Introduction', 'docs/introduction.html'],
       ['Install from a CDN', 'docs/installation-cdn.html'],
       ['Install with npm', 'docs/installation-npm.html'],
       ['Purge CLI', 'docs/purge-cli.html'],
       ['Theming with --seed', 'docs/theming.html'],
       ['Class reference', 'classes.html'],
-    ])}${col('Build', [
+    ])}${col(esc(L().footBuild), [
       ['Components', 'components.html'],
       ['Utilities', 'utilities/layout.html'],
       ['Showcase', 'showcase.html'],
@@ -409,11 +484,11 @@ function footer() {
       ['Why Monsoon', 'why.html'],
       ['Changelog', `${REPO}/blob/main/CHANGELOG.md`],
       ['npm package', NPM],
-    ])}${col('Guides', STATE.guides.slice(0, 6).map((g) => [g.short, `${g.slug}.html`]))}${col('More from kwy404', MORE)}
+    ])}${col(esc(L().footGuides), STATE.guides.slice(0, 6).map((g) => [g.short, `${g.slug}.html`]))}${col(esc(L().footMore), MORE)}
   </div>
   <div class="foot-bottom">
     <div class="foot-bottom-in">
-      <p class="author-foot">MIT License. Built with Monsoon. Made by Alexandre Kohler <a href="${AUTHOR_GH}" rel="me noopener">${I.github}<span>GitHub</span></a><a href="${AUTHOR_LI}" rel="me noopener">${I.linkedin}<span>LinkedIn</span></a></p>
+      <p class="author-foot">${esc(L().license)} <a href="${AUTHOR_GH}" rel="me noopener">${I.github}<span>GitHub</span></a><a href="${AUTHOR_LI}" rel="me noopener">${I.linkedin}<span>LinkedIn</span></a></p>
       <p class="flex flex-wrap gap-4"><a href="${REPO}" class="hover:text-foreground">GitHub</a><a href="${NPM}" class="hover:text-foreground">npm</a><a href="${REPO}/issues" class="hover:text-foreground">Issues</a><a href="${u('sitemap.xml')}" class="hover:text-foreground">Sitemap</a></p>
     </div>
   </div>
@@ -533,7 +608,7 @@ ${body}
       </div>
       <footer class="doc-foot">
         ${prevNext()}
-        <p class="doc-edit">${editPath ? `<a href="${REPO}/blob/main/${editPath}">Edit this page on GitHub</a><span aria-hidden="true">&middot;</span>` : ''}<span>Updated <time datetime="${LASTMOD}">October 15, 2026</time></span></p>
+        <p class="doc-edit">${editPath ? `<a href="${REPO}/blob/main/${editPath}">Edit this page on GitHub</a><span aria-hidden="true">&middot;</span>` : ''}<span>Updated <time datetime="${LASTMOD}">December 4, 2026</time></span></p>
       </footer>
     </article>
     <aside class="docs-aside">
@@ -547,13 +622,21 @@ ${body}
 
 // ---- Page ----
 
-export function page({ path, title, description, body, layout = 'docs', jsonld = [], ogType = 'website', image = 'assets/og.png', imageAlt, head = '', noindex = false }) {
-  const url = path === 'index.html' ? SITE : new URL(path, SITE).href;
+const FONTS = 'https://fonts.googleapis.com/css2?family=Gloock&family=Onest:wght@400..800&family=Spline+Sans+Mono:wght@400..600&display=swap';
+const hrefOf = (path) => (path === 'index.html' ? SITE : new URL(path.replace(/index\.html$/, ''), SITE).href);
+const bcp = (l) => (l === 'pt' ? 'pt-BR' : l);
+
+export function page({ path, title, description, body, layout = 'docs', jsonld = [], ogType = 'website', image = 'assets/og.png', imageAlt, head = '', noindex = false, alternates = null }) {
+  const url = hrefOf(path);
+  const S = strings();
+  const alt0 = alternates
+    ? `${LANGS.map((l) => `<link rel="alternate" hreflang="${bcp(l)}" href="${hrefOf(alternates(l))}">`).join('\n')}\n<link rel="alternate" hreflang="x-default" href="${hrefOf(alternates('en'))}">\n`
+    : '';
   const img = new URL(image, SITE).href;
-  const alt = imageAlt || 'Monsoon utility-first CSS framework with Mo the red panda mascot, one stylesheet from a CDN and a theme from one seed color';
+  const alt = imageAlt || 'Monsoon utility-first CSS framework with Mo the red panda painted in watercolor, one stylesheet from a CDN and a theme from one seed color';
   const ld = jsonld.length ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': jsonld }).replace(/</g, '\\u003c')}</script>` : '';
   const html = `<!doctype html>
-<html lang="en">
+<html lang="${bcp(LANG)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -563,8 +646,10 @@ ${THEME_HEAD}
 <meta name="description" content="${esc(description)}">
 ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`}
 <meta name="author" content="Alexandre Kohler">
-<meta name="theme-color" content="#3b5bdb">
-<meta property="og:type" content="${ogType}">
+<meta name="theme-color" content="#eef0ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10151d" media="(prefers-color-scheme: dark)">
+${alt0}<meta property="og:type" content="${ogType}">
+<meta property="og:locale" content="${S.ogLocale}">
 <meta property="og:site_name" content="Monsoon">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
@@ -580,13 +665,17 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <meta name="twitter:image:alt" content="${esc(alt)}">
 <link rel="icon" href="${u('assets/favicon.svg')}" type="image/svg+xml">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="${FONTS}">
 <link rel="stylesheet" href="${u('monsoon.min.css')}">
 <link rel="stylesheet" href="${u('site.css')}">
 <script src="${VOODOO}" data-manual defer></script>
 <script type="module" src="${u('site.js')}"></script>
 ${head}${ld}
 </head>
-<body class="antialiased bg-background text-foreground layout-${layout}" data-root="${PREFIX || './'}">
+<body class="antialiased bg-background text-foreground layout-${layout}" data-root="${PREFIX || './'}" data-lang="${LANG}">
+${wcDefs()}
 ${header()}
 ${layout === 'docs' ? body : `${sidebar()}\n<main id="main" tabindex="-1">\n${body}\n</main>`}
 ${footer()}
