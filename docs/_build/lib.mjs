@@ -1,7 +1,8 @@
 // Shared helpers for the Monsoon docs build: paths, escaping, a tiny inline
 // markup, Shiki highlighting inside VS Code style frames, icons and the two
 // page shells (the landing shell and the documentation app shell).
-import { readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { wcDefs } from './art-wc.mjs';
@@ -64,6 +65,28 @@ export function at(file) {
 }
 export const current = () => CURRENT;
 export const u = (p = '') => (/^(https?:|mailto:|#)/.test(p) ? p : PREFIX + p);
+
+// ---- Asset version ----
+// Pages ask for the site's own scripts and stylesheets with ?v=<hash of their sources>, so a
+// browser that cached an old site.js never runs it against a new page. One version covers site.js,
+// site.css, seasons.js, the Monsoon build files in docs/ and the showcase apps' scripts.
+const STAMP = /\?v=[0-9a-f]{10}/g;
+let VERSION_CACHE;
+export function assetVersion() {
+  if (VERSION_CACHE) return VERSION_CACHE;
+  const files = ['site.css', 'site.js', 'seasons.js', 'monsoon.min.css', 'monsoon.js', 'monsoon-arbitrary.js'];
+  const apps = join(DOCS, 'showcase');
+  if (existsSync(apps)) for (const d of readdirSync(apps, { withFileTypes: true })) if (d.isDirectory() && existsSync(join(apps, d.name, 'app.js'))) files.push(`showcase/${d.name}/app.js`);
+  const h = createHash('sha256');
+  for (const rel of files) if (existsSync(join(DOCS, rel))) h.update(readFileSync(join(DOCS, rel), 'utf8').replace(/\r\n/g, '\n').replace(STAMP, ''));
+  VERSION_CACHE = h.digest('hex').slice(0, 10);
+  return VERSION_CACHE;
+}
+/** Like u(), for the site's own scripts and stylesheets: adds ?v=. */
+export const uv = (p) => `${u(p)}?v=${assetVersion()}`;
+/** Adds ?v= to the local Monsoon, site and app files a standalone page loads (../monsoon.min.css, app.js). */
+export const withVersions = (html) =>
+  html.replace(/((?:href|src)=")((?:\.\.\/)*monsoon(?:\.min\.css|\.js)|app\.js)(\?v=[0-9a-f]{10})?"/g, (m, a, name) => `${a}${name}?v=${assetVersion()}"`);
 
 // ---- Shiki ----
 
@@ -641,7 +664,7 @@ export function page({ path, title, description, body, layout = 'docs', jsonld =
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 ${THEME_HEAD}
-<script src="${u('seasons.js')}"></script>
+<script src="${uv('seasons.js')}"></script>
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`}
@@ -668,10 +691,10 @@ ${alt0}<meta property="og:type" content="${ogType}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${FONTS}">
-<link rel="stylesheet" href="${u('monsoon.min.css')}">
-<link rel="stylesheet" href="${u('site.css')}">
+<link rel="stylesheet" href="${uv('monsoon.min.css')}">
+<link rel="stylesheet" href="${uv('site.css')}">
 <script src="${VOODOO}" data-manual defer></script>
-<script type="module" src="${u('site.js')}"></script>
+<script type="module" src="${uv('site.js')}"></script>
 ${head}${ld}
 </head>
 <body class="antialiased bg-background text-foreground layout-${layout}" data-root="${PREFIX || './'}" data-lang="${LANG}">

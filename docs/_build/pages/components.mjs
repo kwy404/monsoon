@@ -1,6 +1,6 @@
 // Component pages generated from the src/components/*.json manifests, plus
 // the searchable components index with live thumbnails.
-import { page, docsShell, esc, u, I, code, pre, copyButton, windowBar, fileIcon, breadcrumbLd, SITE, STATE, fmt, uid, exPicker } from '../lib.mjs';
+import { page, docsShell, esc, u, uv, I, code, pre, copyButton, windowBar, fileIcon, breadcrumbLd, SITE, STATE, fmt, uid, exPicker } from '../lib.mjs';
 
 const TONES = { primary: 'the primary color', secondary: 'the quiet secondary tint', accent: 'the accent color (seed hue rotated)', neutral: 'a neutral, near foreground fill', success: 'the success color', warning: 'the warning color', danger: 'the danger color', info: 'the info color' };
 const SIZES = { xs: 'extra small', sm: 'small', md: 'medium, the default', lg: 'large', xl: 'extra large', '2xl': 'double extra large' };
@@ -160,8 +160,8 @@ export const thumbHtml = (html) =>
 export const needsJs = (comp) => Boolean(comp.needsJs) || /\sdata-m-[a-z]/.test(comp.html || '');
 
 export function frameDoc(html, { pad = 24, js = false } = {}) {
-  const script = js && STATE.hasJs ? `<script src="${u('monsoon.js')}" defer></script>` : '';
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="${u('monsoon.min.css')}">${script}<style>html,body{min-height:0!important;height:auto!important}body{padding:${pad}px}@media (prefers-reduced-motion:no-preference){.ex-fade *,.ex-fade *::before,.ex-fade *::after{transition:background-color .45s ease,border-color .45s ease,color .45s ease,fill .45s ease,box-shadow .45s ease,border-radius .45s ease!important}}</style></head><body class="antialiased bg-background text-foreground">${html}</body></html>`;
+  const script = js && STATE.hasJs ? `<script src="${uv('monsoon.js')}" defer></script>` : '';
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="${uv('monsoon.min.css')}">${script}<style>html,body{min-height:0!important;height:auto!important}body{padding:${pad}px}@media (prefers-reduced-motion:no-preference){.ex-fade *,.ex-fade *::before,.ex-fade *::after{transition:background-color .45s ease,border-color .45s ease,color .45s ease,fill .45s ease,box-shadow .45s ease,border-radius .45s ease!important}}</style></head><body class="antialiased bg-background text-foreground">${html}</body></html>`;
 }
 
 /** A preview with Preview and Code tabs, light or dark, and a draggable width. */

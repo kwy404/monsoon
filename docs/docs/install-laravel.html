@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <script>(function(){var r=document.documentElement,q=matchMedia('(prefers-color-scheme: dark)');try{var t=localStorage.getItem('voodoo:theme');try{t=JSON.parse(t)}catch(e){}if(t==='light'||t==='dark')r.setAttribute('data-theme',t);var s=localStorage.getItem('monsoon:pigment');if(s&&/^#[0-9a-f]{6}$/i.test(s))r.style.setProperty('--seed',s)}catch(e){}function m(){var a=r.getAttribute('data-theme'),d=a?a==='dark':q.matches,c='only '+(d?'dark':'light'),e=document.querySelector('meta[name=color-scheme]');if(r.style.colorScheme!==c)r.style.colorScheme=c;if(e&&e.content!==c)e.content=c}m();new MutationObserver(m).observe(r,{attributes:true,attributeFilter:['data-theme','style']});if(q.addEventListener)q.addEventListener('change',m);document.addEventListener('DOMContentLoaded',m)})();</script>
-<script src="../seasons.js"></script>
+<script src="../seasons.js?v=ad5097e681"></script>
 <title>Install Monsoon in Laravel Blade | Monsoon docs</title>
 <meta name="description" content="Use Monsoon in Laravel Blade: a CDN link in the layout or npm with Vite, @class for conditional classes, a seed from your models and a purge.">
 <link rel="canonical" href="https://kwy404.github.io/monsoon/docs/install-laravel.html">
@@ -32,10 +32,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Onest:wght@400..800&family=Spline+Sans+Mono:wght@400..600&display=swap">
-<link rel="stylesheet" href="../monsoon.min.css">
-<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../monsoon.min.css?v=ad5097e681">
+<link rel="stylesheet" href="../site.css?v=ad5097e681">
 <script src="https://cdn.jsdelivr.net/npm/voodoojs@1.0.0/dist/voodoo.full.min.js" data-manual defer></script>
-<script type="module" src="../site.js"></script>
+<script type="module" src="../site.js?v=ad5097e681"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Install Monsoon in Laravel Blade","description":"Use Monsoon in Laravel Blade: a CDN link in the layout or npm with Vite, @class for conditional classes, a seed from your models and a purge.","url":"https://kwy404.github.io/monsoon/docs/install-laravel.html","mainEntityOfPage":"https://kwy404.github.io/monsoon/docs/install-laravel.html","datePublished":"2026-12-04","dateModified":"2026-12-04","inLanguage":"en","proficiencyLevel":"Beginner","wordCount":488,"articleSection":"Installation","image":"https://kwy404.github.io/monsoon/assets/og.png","author":{"@type":"Person","name":"Alexandre Kohler","url":"https://github.com/kwy404"},"publisher":{"@type":"Person","name":"Alexandre Kohler","url":"https://github.com/kwy404"},"about":{"@type":"SoftwareApplication","name":"Monsoon","applicationCategory":"DeveloperApplication","url":"https://kwy404.github.io/monsoon/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Docs","item":"https://kwy404.github.io/monsoon/docs/introduction.html"},{"@type":"ListItem","position":2,"name":"Installation","item":"https://kwy404.github.io/monsoon/docs/installation-npm.html"},{"@type":"ListItem","position":3,"name":"Laravel","item":"https://kwy404.github.io/monsoon/docs/install-laravel.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does Monsoon work with Livewire?","acceptedAnswer":{"@type":"Answer","text":"Yes. Livewire morphs the DOM but keeps the class on \u003chtml>, and Monsoon classes in Livewire views behave like any other Blade markup. Add resources/views/livewire/** to the purge glob if you keep views there."}},{"@type":"Question","name":"Do I need Vite to use Monsoon in Laravel?","acceptedAnswer":{"@type":"Answer","text":"No. The CDN link in the layout is enough. Vite is only useful if you already bundle your own CSS and JavaScript."}}]}]}</script>
 </head>
 <body class="antialiased bg-background text-foreground layout-docs" data-root="../" data-lang="en">

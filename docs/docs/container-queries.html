@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <script>(function(){var r=document.documentElement,q=matchMedia('(prefers-color-scheme: dark)');try{var t=localStorage.getItem('voodoo:theme');try{t=JSON.parse(t)}catch(e){}if(t==='light'||t==='dark')r.setAttribute('data-theme',t);var s=localStorage.getItem('monsoon:pigment');if(s&&/^#[0-9a-f]{6}$/i.test(s))r.style.setProperty('--seed',s)}catch(e){}function m(){var a=r.getAttribute('data-theme'),d=a?a==='dark':q.matches,c='only '+(d?'dark':'light'),e=document.querySelector('meta[name=color-scheme]');if(r.style.colorScheme!==c)r.style.colorScheme=c;if(e&&e.content!==c)e.content=c}m();new MutationObserver(m).observe(r,{attributes:true,attributeFilter:['data-theme','style']});if(q.addEventListener)q.addEventListener('change',m);document.addEventListener('DOMContentLoaded',m)})();</script>
-<script src="../seasons.js"></script>
+<script src="../seasons.js?v=ad5097e681"></script>
 <title>Container queries | Monsoon docs</title>
 <meta name="description" content="Mark a parent with @container and use @xs: to @xl: on its children, so components adapt to the width of their column instead of the screen.">
 <link rel="canonical" href="https://kwy404.github.io/monsoon/docs/container-queries.html">
@@ -32,10 +32,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Onest:wght@400..800&family=Spline+Sans+Mono:wght@400..600&display=swap">
-<link rel="stylesheet" href="../monsoon.min.css">
-<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../monsoon.min.css?v=ad5097e681">
+<link rel="stylesheet" href="../site.css?v=ad5097e681">
 <script src="https://cdn.jsdelivr.net/npm/voodoojs@1.0.0/dist/voodoo.full.min.js" data-manual defer></script>
-<script type="module" src="../site.js"></script>
+<script type="module" src="../site.js?v=ad5097e681"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Container queries","description":"Mark a parent with @container and use @xs: to @xl: on its children, so components adapt to the width of their column instead of the screen.","url":"https://kwy404.github.io/monsoon/docs/container-queries.html","mainEntityOfPage":"https://kwy404.github.io/monsoon/docs/container-queries.html","datePublished":"2026-12-04","dateModified":"2026-12-04","inLanguage":"en","proficiencyLevel":"Beginner","wordCount":749,"articleSection":"Getting started","image":"https://kwy404.github.io/monsoon/assets/og.png","author":{"@type":"Person","name":"Alexandre Kohler","url":"https://github.com/kwy404"},"publisher":{"@type":"Person","name":"Alexandre Kohler","url":"https://github.com/kwy404"},"about":{"@type":"SoftwareApplication","name":"Monsoon","applicationCategory":"DeveloperApplication","url":"https://kwy404.github.io/monsoon/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Docs","item":"https://kwy404.github.io/monsoon/docs/introduction.html"},{"@type":"ListItem","position":2,"name":"Getting started","item":"https://kwy404.github.io/monsoon/docs/introduction.html"},{"@type":"ListItem","position":3,"name":"Container queries","item":"https://kwy404.github.io/monsoon/docs/container-queries.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the difference between md: and @md:?","acceptedAnswer":{"@type":"Answer","text":"md: checks the window width (768px and up). @md: checks the width of the nearest @container ancestor (28rem and up)."}},{"@type":"Question","name":"Do container queries need a build step?","acceptedAnswer":{"@type":"Answer","text":"No. The @container class and the @xs: to @xl: variants are in the stylesheet you link."}},{"@type":"Question","name":"Does Monsoon support named containers?","acceptedAnswer":{"@type":"Answer","text":"Not as utilities. Prefixed classes use the nearest container. Name a container in your own CSS when you need to target a specific one."}}]}]}</script>
 </head>
 <body class="antialiased bg-background text-foreground layout-docs" data-root="../" data-lang="en">

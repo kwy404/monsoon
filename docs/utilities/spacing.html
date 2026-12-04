@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <script>(function(){var r=document.documentElement,q=matchMedia('(prefers-color-scheme: dark)');try{var t=localStorage.getItem('voodoo:theme');try{t=JSON.parse(t)}catch(e){}if(t==='light'||t==='dark')r.setAttribute('data-theme',t);var s=localStorage.getItem('monsoon:pigment');if(s&&/^#[0-9a-f]{6}$/i.test(s))r.style.setProperty('--seed',s)}catch(e){}function m(){var a=r.getAttribute('data-theme'),d=a?a==='dark':q.matches,c='only '+(d?'dark':'light'),e=document.querySelector('meta[name=color-scheme]');if(r.style.colorScheme!==c)r.style.colorScheme=c;if(e&&e.content!==c)e.content=c}m();new MutationObserver(m).observe(r,{attributes:true,attributeFilter:['data-theme','style']});if(q.addEventListener)q.addEventListener('change',m);document.addEventListener('DOMContentLoaded',m)})();</script>
-<script src="../seasons.js"></script>
+<script src="../seasons.js?v=ad5097e681"></script>
 <title>Spacing utilities: 796 classes with CSS | Monsoon</title>
 <meta name="description" content="Padding, margin, gap and space between, on a 0.25rem scale with logical start and end sides. Every Monsoon spacing class with the CSS it writes and its variants.">
 <link rel="canonical" href="https://kwy404.github.io/monsoon/utilities/spacing.html">
@@ -32,10 +32,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Onest:wght@400..800&family=Spline+Sans+Mono:wght@400..600&display=swap">
-<link rel="stylesheet" href="../monsoon.min.css">
-<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../monsoon.min.css?v=ad5097e681">
+<link rel="stylesheet" href="../site.css?v=ad5097e681">
 <script src="https://cdn.jsdelivr.net/npm/voodoojs@1.0.0/dist/voodoo.full.min.js" data-manual defer></script>
-<script type="module" src="../site.js"></script>
+<script type="module" src="../site.js?v=ad5097e681"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Spacing utilities","description":"Padding, margin, gap and space between, on a 0.25rem scale with logical start and end sides.","url":"https://kwy404.github.io/monsoon/utilities/spacing.html","inLanguage":"en"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Docs","item":"https://kwy404.github.io/monsoon/docs/introduction.html"},{"@type":"ListItem","position":2,"name":"Utilities","item":"https://kwy404.github.io/monsoon/utilities/layout.html"},{"@type":"ListItem","position":3,"name":"Spacing","item":"https://kwy404.github.io/monsoon/utilities/spacing.html"}]}]}</script>
 </head>
 <body class="antialiased bg-background text-foreground layout-docs" data-root="../" data-lang="en">
@@ -166,7 +166,7 @@
   </div>
   <div class="pv-stage" id="pv-spacing-pp" role="tabpanel" aria-labelledby="pv-spacing-tp" v-show="view === 'preview'">
     <div class="pv-resize" data-pv="pv-spacing" :style="{ width: PV['pv-spacing'] ? PV['pv-spacing'] + 'px' : '' }">
-      <iframe class="pv-frame" title="Spacing utilities preview" style="height:160px" data-minh="160" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;../monsoon.min.css&quot;&gt;&lt;style&gt;html,body{min-height:0!important;height:auto!important}body{padding:24px}@media (prefers-reduced-motion:no-preference){.ex-fade *,.ex-fade *::before,.ex-fade *::after{transition:background-color .45s ease,border-color .45s ease,color .45s ease,fill .45s ease,box-shadow .45s ease,border-radius .45s ease!important}}&lt;/style&gt;&lt;/head&gt;&lt;body class=&quot;antialiased bg-background text-foreground&quot;&gt;&lt;div class=&quot;flex flex-wrap items-end gap-4&quot;&gt;
+      <iframe class="pv-frame" title="Spacing utilities preview" style="height:160px" data-minh="160" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;../monsoon.min.css?v=ad5097e681&quot;&gt;&lt;style&gt;html,body{min-height:0!important;height:auto!important}body{padding:24px}@media (prefers-reduced-motion:no-preference){.ex-fade *,.ex-fade *::before,.ex-fade *::after{transition:background-color .45s ease,border-color .45s ease,color .45s ease,fill .45s ease,box-shadow .45s ease,border-radius .45s ease!important}}&lt;/style&gt;&lt;/head&gt;&lt;body class=&quot;antialiased bg-background text-foreground&quot;&gt;&lt;div class=&quot;flex flex-wrap items-end gap-4&quot;&gt;
   &lt;div class=&quot;rounded-lg bg-primary/10 p-2&quot;&gt;&lt;div class=&quot;size-8 rounded bg-primary&quot;&gt;&lt;/div&gt;&lt;/div&gt;
   &lt;div class=&quot;rounded-lg bg-primary/10 p-4&quot;&gt;&lt;div class=&quot;size-8 rounded bg-primary&quot;&gt;&lt;/div&gt;&lt;/div&gt;
   &lt;div class=&quot;rounded-lg bg-primary/10 p-6&quot;&gt;&lt;div class=&quot;size-8 rounded bg-primary&quot;&gt;&lt;/div&gt;&lt;/div&gt;

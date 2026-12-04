@@ -1,7 +1,7 @@
 // "Why Monsoon": twenty differentiators, each with a short title, one
 // sentence and a live demo or a code sample. whyGrid() is the compact version
 // on the landing page.
-import { page, code, esc, u, I, breadcrumbs, breadcrumbLd, SITE, CDN } from '../lib.mjs';
+import { page, code, esc, u, uv, I, breadcrumbs, breadcrumbLd, SITE, CDN } from '../lib.mjs';
 
 const num = (i) => String(i + 1).padStart(2, '0');
 
@@ -66,7 +66,7 @@ export function whyPage(list) {
     layout: 'landing',
     title: `Why Monsoon: ${list.length} reasons, each with a live demo`,
     description: `${list.length} things Monsoon does differently: no build in production, arbitrary values without a build step, a whole theme from one seed color, tested contrast, native components and more, each with a live demo.`,
-    head: `<script src="${u('monsoon-arbitrary.js')}" defer></script>\n`,
+    head: `<script src="${uv('monsoon-arbitrary.js')}" defer></script>\n`,
     jsonld: [
       {
         '@type': 'ItemList',

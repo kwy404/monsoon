@@ -14,7 +14,7 @@ import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import {
-  DOCS, ROOT, SITE, LASTMOD, STATE, INDEX, GUIDE_FILES, MISSING_ART, VERSION, at, resetIds, highlighter, plain, pre, I, fmt, esc,
+  DOCS, ROOT, SITE, LASTMOD, STATE, INDEX, GUIDE_FILES, MISSING_ART, VERSION, at, resetIds, highlighter, plain, pre, I, fmt, esc, withVersions,
 } from './lib.mjs';
 import { loadManifests, componentCss, categories, variantTemplates, sizeOf } from './data.mjs';
 import { pageText } from './blocks.mjs';
@@ -154,7 +154,8 @@ if (existsSync(APPS)) {
       .map((a) => {
         const href = norm(a.path || `${a.slug}/index.html`);
         const thumb = norm(a.thumbnail || a.thumb || '');
-        const source = existsSync(join(DOCS, href)) ? readFileSync(join(DOCS, href), 'utf8') : '';
+        // The page on disk carries ?v= stamps (written below); the source shown on the site does not.
+        const source = existsSync(join(DOCS, href)) ? readFileSync(join(DOCS, href), 'utf8').replace(/\?v=[0-9a-f]{10}(?=")/g, '') : '';
         return { ...a, title: a.title || a.name, description: a.description || '', href, thumb: thumb && existsSync(join(DOCS, thumb)) ? thumb : '', app: true, srcId: `app-${a.slug}`, file: 'index.html', source, lines: source.split('\n').length, tags: a.tags || ['app', 'no build'] };
       })
       .filter((a) => {
@@ -329,10 +330,12 @@ writeFileSync(join(DOCS, '404.html'), notFound());
 // Showcase pages are copied as they are, with their highlighted source next to them.
 for (const a of apps) {
   writeFileSync(join(DOCS, 'showcase/src', `${a.srcId}.html`), pre(a.source, 'html', { id: `src-${a.srcId}`, labelText: `${a.title} source` }).html);
+  // The app page is written by hand: its stylesheet and script URLs get ?v= here.
+  writeFileSync(join(DOCS, a.href), withVersions(a.source));
   pages.push([a.href, null, '0.6']);
 }
 for (const s of showcase) {
-  writeFileSync(join(DOCS, 'showcase', `${s.slug}.html`), s.source);
+  writeFileSync(join(DOCS, 'showcase', `${s.slug}.html`), withVersions(s.source));
   at(`showcase/src/${s.slug}.html`);
   writeFileSync(join(DOCS, 'showcase/src', `${s.slug}.html`), pre(s.source, 'html', { id: `src-${s.slug}`, labelText: `${s.title} source` }).html);
   pages.push([`showcase/${s.slug}.html`, null, '0.6']);

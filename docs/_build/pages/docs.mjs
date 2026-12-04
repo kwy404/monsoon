@@ -1,6 +1,6 @@
 // Content pages in the documentation shell: getting started, framework
 // installation guides and the long form guides.
-import { page, docsShell, esc, md, faqList, faqLd, breadcrumbLd, u, SITE, LASTMOD, CDN, code, I } from '../lib.mjs';
+import { page, docsShell, esc, md, faqList, faqLd, breadcrumbLd, u, uv, SITE, LASTMOD, CDN, code, I } from '../lib.mjs';
 import { sections, newCtx, wordCount } from '../blocks.mjs';
 
 function article(g, url, kind) {
@@ -57,7 +57,7 @@ export function contentPage(g, { file, kind, crumbs, related = [] }) {
     description: g.description,
     ogType: 'article',
     jsonld,
-    head: typeof g.head === 'function' ? g.head(u) : g.head || '',
+    head: typeof g.head === 'function' ? g.head(uv) : g.head || '',
     body: docsShell({
       crumbs,
       kicker: g.kicker || (kind === 'install' ? 'Installation' : kind === 'start' ? 'Getting started' : 'Guide'),
