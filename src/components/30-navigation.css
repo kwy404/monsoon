@@ -419,7 +419,8 @@
 
 /* ---------- Sheet ---------- */
 
-.sheet {
+/* Only dialogs and popovers, so a page's own .sheet class is left alone. */
+:where(dialog, [popover]).sheet {
   position: fixed;
   inset: auto 0 0 0;
   width: 100%;
@@ -441,14 +442,14 @@
   transition-timing-function: var(--m-ease-drawer);
   transition-behavior: allow-discrete;
 }
-.sheet:not([open]) {
+:where(dialog, [popover]).sheet:not([open]) {
   display: none;
 }
-.sheet[open] {
+:where(dialog, [popover]).sheet[open] {
   transform: none;
 }
 @starting-style {
-  .sheet[open] {
+  :where(dialog, [popover]).sheet[open] {
     transform: translateY(100%);
   }
 }

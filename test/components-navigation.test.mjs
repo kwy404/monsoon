@@ -96,4 +96,12 @@ describe('navigation components', () => {
     expect(css).toMatch(/outline: var\(--m-ring\)/);
     expect(css).not.toMatch(/outline: 2px solid var\(--ring\)/);
   });
+
+  it('styles .sheet only on dialogs and popovers, so a page class named sheet is not hidden', () => {
+    expect(stripped).toContain(':where(dialog, [popover]).sheet:not([open]) {\n  display: none;');
+    // No bare .sheet rule outside the reduced motion list may hide or move an element that is not a dialog.
+    const bare = stripped.split('\n').filter((l) => /^\s*\.sheet(:not\(\[open\]\)|\[open\])?\s*\{/.test(l));
+    expect(bare).toEqual([]);
+    expect(built.css).toContain(':where(dialog, [popover]).sheet:not([open])');
+  });
 });
