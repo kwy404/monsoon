@@ -406,7 +406,7 @@ function header() {
         ${I.search}<span class="search-btn-label">${esc(L().search)}</span><span class="kbd-group" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd></span>
       </button>
       <span class="author-top">${esc(L().madeBy)} <a href="${AUTHOR_GH}" rel="me noopener">Alexandre Kohler</a><a href="${AUTHOR_LI}" class="author-ic" rel="me noopener" aria-label="Alexandre Kohler on LinkedIn">${I.linkedin}</a></span>
-      <a href="${REPO}" class="gh-btn" aria-label="Monsoon on GitHub">${I.github}<span class="gh-stars"><span class="gh-star">${I.star}</span><span>${stars || 'Star'}</span></span></a>
+      <style>@media(max-width:1180px){.sponsor-link{display:none!important}}</style><a class="gh-btn sponsor-link" href="https://github.com/sponsors/kwy404" rel="noopener" aria-label="Sponsor" title="Sponsor"><svg viewBox="0 0 24 24" width="20" height="20" style="fill:#ea4aaa;stroke:none" aria-hidden="true" focusable="false"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.2 0 4 1.2 5.4 3.1 1.4-1.9 3.2-3.1 5.4-3.1 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg></a><a href="${REPO}" class="gh-btn" aria-label="Monsoon on GitHub">${I.github}<span class="gh-stars"><span class="gh-star">${I.star}</span><span>${stars || 'Star'}</span></span></a>
       ${langMenu()}
       ${themeButton()}
     </div>
